@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phòng học kỹ thuật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, nothing between the learner and the text
+   IDEA a Swiss railway timetable: the course is a line, each lesson/lab/quiz a stop you pass
+   PICTURE the route board: huge stop numerals hanging left, filled red when passed
+   COLOUR white ground, black ink, signal red for progress and actions, one grey; night #0e0e0e
+   TYPE Archivo wide 800 for numerals/titles + Archivo for reading
+   LAYOUT laptop: sticky route column left, reading column right; phone: route as a sideways strip, then content */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--ok:light-dark(#0b7a3b,#3ccf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.top{border-top:8px solid var(--ink);display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:18px;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+.top .meter{flex:1 1 180px;height:8px;background:var(--soft);position:relative}
+.top .meter i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .4s}
+.top .pct{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top select{font:inherit;min-height:40px;border:2px solid var(--ink);background:var(--bg);padding:0 8px}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.route{border-right:1px solid var(--line);padding:24px 0}
+.route a{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;text-decoration:none;padding:6px 20px 6px 0;border-left:6px solid transparent}
+.route a b{font-size:34px;font-stretch:125%;font-weight:800;line-height:1;text-align:right;padding-right:14px;color:var(--line);font-variant-numeric:tabular-nums}
+.route a.done b{color:var(--red)}
+.route a.cur{border-left-color:var(--red);background:var(--soft)}
+.route a span{font-size:14.5px;line-height:1.3}
+.route a small{display:block;color:var(--mute);font-size:13px}
+.route h3{font-size:13px;color:var(--mute);margin:18px 0 6px 94px;font-weight:600}
+main{padding:28px max(4vw,16px) 80px;max-width:900px}
+.md h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;font-stretch:112%;font-weight:800;margin:0 0 18px;text-wrap:balance}
+.md h2{font-size:24px;font-stretch:108%;margin:40px 0 10px;padding-top:12px;border-top:3px solid var(--ink)}
+.md h3{font-size:19px;margin:28px 0 8px}
+.md table{border-collapse:collapse;font-size:15px;width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.md th{border-bottom:2px solid var(--ink)}
+.tbl,.md pre{overflow-x:auto}
+.md pre{background:var(--soft);padding:14px 16px;font-size:14px;line-height:1.5;position:relative;border-left:4px solid var(--ink)}
+.md code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+.md pre code{overflow-wrap:normal}
+.md :not(pre)>code{background:var(--soft);padding:1px 5px}
+.md blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid var(--red);background:var(--soft)}
+.md details{border:1px solid var(--line);padding:8px 14px;margin:10px 0}
+.md summary{cursor:pointer;font-weight:700}
+.md img{max-width:100%}
+.md a[data-local]{text-decoration:underline dotted;cursor:help}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:13px;border-width:1px}
+.mermaid{overflow-x:auto;text-align:center;padding:12px 0}
+.mermaid:not([data-processed]){white-space:pre;text-align:left;font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);padding:14px 16px}
+.panel{border-top:3px solid var(--ink);margin-top:40px;padding-top:16px}
+.panel h2{margin:0 0 12px;font-size:22px;font-stretch:108%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+textarea{width:100%;min-height:150px;border:2px solid var(--ink);background:var(--bg);padding:12px;font-size:16px;line-height:1.5}
+.ans{white-space:pre-wrap;background:var(--soft);padding:14px 16px;margin-top:12px;border-left:4px solid var(--red)}
+.ans:empty{display:none}
+.note{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:24px}
+.big{font-size:clamp(64px,11vw,128px);font-stretch:125%;font-weight:800;line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:.3em;letter-spacing:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:0;margin:24px 0}
+.stats div{border-left:3px solid var(--ink);padding:4px 14px}
+.stats b{display:block;font-size:30px;font-stretch:115%;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute);font-size:14px}
+.q{border-top:2px solid var(--ink);padding:18px 0}
+.q .qid{font-weight:800;font-stretch:115%;font-size:20px}
+.q .tag{font-size:13px;color:var(--mute);margin-left:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);margin:8px 0;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex:none}
+.opt.right{border:2px solid var(--ok)}
+.opt.wrong{border:2px solid var(--red)}
+.verdict{font-size:clamp(26px,4vw,40px);font-weight:800;font-stretch:112%;margin:8px 0}
+.lo{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.lo .bar{height:12px;background:var(--soft)}
+.lo .bar i{display:block;height:100%;background:var(--ink)}
+.lo .bar i.ok{background:var(--red)}
+.lo b{text-align:right;font-variant-numeric:tabular-nums}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:40px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.route{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:10px 0;scroll-snap-type:x proximity}.route h3{display:none}.route a{grid-template-columns:auto;flex:none;padding:6px 14px;border-left:0;border-bottom:4px solid transparent;scroll-snap-align:start;text-align:center}.route a.cur{border-bottom-color:var(--red)}.route a b{font-size:24px;text-align:center;padding:0}.route a span{font-size:12.5px;max-width:9em}.route a small{display:none}.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.md table{font-size:13px}.md th,.md td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.top .meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="ctitle">Phòng học kỹ thuật</h1>
+  <select id="csel" aria-label="Chọn khóa học"></select>
+  <div class="meter" aria-hidden="true"><i id="cbar" style="width:0"></i></div>
+  <span class="pct" id="cpct">0%</span>
+</header>
+<div class="wrap">
+  <nav class="route" id="route" aria-label="Lộ trình khóa học"></nav>
+  <main id="view"><p>Đang tải nội dung khóa học…</p></main>
+</div>
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>/*__VENDOR__*/</script>
+<script>
+{
+const DATA = JSON.parse(document.getElementById('data').textContent || 'null') || { courses: [] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => {
+  if (!window.marked) return '<pre>' + esc(s) + '</pre>';
+  const html = marked.parse(s, { gfm: true });
+  return window.DOMPurify ? DOMPurify.sanitize(html, { ADD_ATTR: ['open'] }) : '<pre>' + esc(s) + '</pre>';
+};
+const inl = s => window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parseInline(s)) : esc(s);
+const pad = s => s.replace(/^\D+/, '');
+
+let course = DATA.courses[0];
+let state = {};          // { [courseId]: { done:{}, labs:{}, quiz:{answers:{}, attempts:[]} } }
+let db = null, uid = null, saveT = null;
+
+const cs = () => (state[course.id] ||= { done: {}, labs: {}, quiz: { answers: {}, attempts: [] } });
+try { state = JSON.parse(localStorage.getItem('training-progress') || '{}'); } catch (e) { state = {}; }
+
+function save() {
+  try { localStorage.setItem('training-progress', JSON.stringify(state)); } catch (e) {}
+  if (!db || !uid) return;
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { db.doc('progress/' + uid).set({ state: JSON.stringify(state), updated: new Date().toLocaleString('vi-VN') }).catch(() => {}); }, 900);
+}
+
+function stops() {
+  const s = [{ id: 'home', n: '◦', t: 'Tổng quan khóa', g: '' }];
+  course.lessons.forEach(l => s.push({ id: l.id, n: pad(l.id), t: l.title, g: 'Bài giảng' }));
+  course.labs.forEach(l => s.push({ id: l.id, n: pad(l.id), t: l.title, g: 'Thực hành' }));
+  if (course.quiz) s.push({ id: 'quiz', n: 'Q', t: 'Quiz cuối khóa', g: 'Kiểm tra' });
+  return s;
+}
+function isDone(id) {
+  const c = cs();
+  if (id === 'quiz') return c.quiz.attempts.some(a => a.pass);
+  const lab = course.labs.find(l => l.id === id);
+  if (lab) { const ch = c.labs[id]?.checks || []; return lab.criteria.length > 0 && lab.criteria.every((_, i) => ch[i]); }
+  return !!c.done[id];
+}
+function progress() {
+  const s = stops().filter(x => x.id !== 'home');
+  return s.length ? Math.round(100 * s.filter(x => isDone(x.id)).length / s.length) : 0;
+}
+
+function renderRoute(cur) {
+  let g = null, h = '';
+  for (const s of stops()) {
+    if (s.g && s.g !== g) { g = s.g; h += `<h3>${esc(g)}</h3>`; }
+    const small = s.id === 'quiz' && cs().quiz.attempts.length ? `Lần gần nhất: ${cs().quiz.attempts.at(-1).score}/${course.quiz.qs.length}` : (isDone(s.id) ? 'Đã xong' : '');
+    h += `<a href="#${s.id}" class="${isDone(s.id) ? 'done' : ''} ${s.id === cur ? 'cur' : ''}" ${s.id === cur ? 'aria-current="page"' : ''}><b>${esc(s.n)}</b><span>${esc(s.t)}<small>${esc(small)}</small></span></a>`;
+  }
+  $('route').innerHTML = h;
+  const p = progress();
+  $('cbar').style.width = p + '%';
+  $('cpct').textContent = p + '% hoàn thành';
+  $('route').querySelector('.cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function enhance(root) {
+  root.querySelectorAll('table').forEach(t => { if (!t.parentElement.classList.contains('tbl')) { const w = document.createElement('div'); w.className = 'tbl'; t.before(w); w.append(t); } });
+  root.querySelectorAll('a[href]').forEach(a => {
+    const h = a.getAttribute('href');
+    if (/^https:\/\//.test(h)) { a.target = '_blank'; a.rel = 'noopener'; }
+    else if (!h.startsWith('#')) { a.removeAttribute('href'); a.dataset.local = '1'; a.title = 'File trong thư mục văn phòng: ' + h; }
+  });
+  root.querySelectorAll('pre').forEach(p => {
+    const code = p.querySelector('code');
+    if (code && code.classList.contains('language-mermaid')) {
+      const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = code.textContent; p.replaceWith(d); return;
+    }
+    const b = document.createElement('button'); b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+    b.onclick = () => navigator.clipboard?.writeText(p.innerText.replace(/Copy$/, '').trim()).then(() => { b.textContent = 'Đã copy'; setTimeout(() => b.textContent = 'Copy', 1500); }).catch(() => { b.textContent = 'Không copy được'; });
+    p.append(b);
+  });
+  if (root.querySelector('.mermaid')) loadMermaid().then(m => m && m.run({ nodes: root.querySelectorAll('.mermaid') })).catch(() => {});
+}
+let mmP = null;
+function loadMermaid() {
+  return mmP ||= new Promise(res => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js';
+    s.onload = () => { const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark'; mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral' }); res(window.mermaid); };
+    s.onerror = () => res(null);
+    document.head.append(s);
+  });
+}
+
+function pager(id) {
+  const s = stops(), i = s.findIndex(x => x.id === id);
+  const p = s[i - 1], n = s[i + 1];
+  return `<div class="pager">${p ? `<a href="#${p.id}"><button type="button">← ${esc(p.t)}</button></a>` : '<span></span>'}${n ? `<a href="#${n.id}"><button type="button" class="pri">${esc(n.t)} →</button></a>` : ''}</div>`;
+}
+const askPanel = (label) => `<section class="panel" id="askbox" hidden><h2>Hỏi giảng viên</h2>
+  <p class="note">${label}</p><textarea id="askq" placeholder="Ví dụ: Giải thích lại IDOR bằng một ví dụ khác trong todo-app?"></textarea>
+  <div class="row"><button class="pri" type="button" id="askgo">Gửi câu hỏi</button><button type="button" id="askstop" hidden>Dừng</button></div><div class="ans" id="askout" aria-live="polite"></div></section>`;
+
+function home() {
+  const c = cs(), last = c.quiz.attempts.at(-1);
+  const next = stops().find(s => s.id !== 'home' && !isDone(s.id));
+  const nL = course.lessons.filter(l => isDone(l.id)).length, nB = course.labs.filter(l => isDone(l.id)).length;
+  $('view').innerHTML = `<div class="hero"><div class="md"><h1>${esc(course.id)}: ${esc(course.title)}</h1>
+    <p>${esc(course.level)} · ${esc(course.hours)}</p>
+    <div class="row">${next ? `<a href="#${next.id}"><button class="pri" type="button">${progress() ? 'Học tiếp' : 'Bắt đầu'}: ${esc(next.t)}</button></a>` : '<strong>Bạn đã hoàn thành mọi phần của khóa.</strong>'}</div></div>
+    <div class="big">${progress()}<small>%</small></div></div>
+    <div class="stats"><div><b>${nL}/${course.lessons.length}</b><span>bài đã học</span></div><div><b>${nB}/${course.labs.length}</b><span>lab đã đạt checklist</span></div>
+    <div><b>${last ? last.score + '/' + course.quiz.qs.length : '—'}</b><span>quiz lần gần nhất</span></div><div><b>${c.quiz.attempts.length}</b><span>lần làm quiz</span></div></div>
+    <section class="panel"><h2>Tiến độ để Claude ghi sổ</h2><p class="note" id="syncnote">Tiến độ đang lưu trong trình duyệt này.</p>
+    <div class="row"><button type="button" id="cpprog">Copy tiến độ (Markdown)</button><button type="button" id="reset">Xóa tiến độ khóa này</button></div><div class="ans" id="resetbox"></div></section>
+    <details class="panel md"><summary>Đề cương đầy đủ</summary><div id="syl"></div></details>`;
+  $('syl').innerHTML = md(course.syllabus); enhance($('syl'));
+  if (db) $('syncnote').textContent = 'Tiến độ được lưu vào tài khoản Claude của bạn; khi bạn gõ /learn, Claude đọc được và ghi vào progress.md.';
+  $('cpprog').onclick = () => navigator.clipboard?.writeText(progressMd()).then(() => $('cpprog').textContent = 'Đã copy').catch(() => {});
+  $('reset').onclick = () => {
+    const box = $('resetbox');
+    box.innerHTML = 'Xóa toàn bộ tiến độ, ghi chú lab và lịch sử quiz của khóa này? <button type="button" id="resetok">Xóa</button> <button type="button" id="resetno">Giữ lại</button>';
+    $('resetok').onclick = () => { delete state[course.id]; save(); route(); };
+    $('resetno').onclick = () => box.textContent = '';
+  };
+}
+
+function lesson(l) {
+  $('view').innerHTML = `<article class="md" id="art"></article>
+    <section class="panel"><div class="row"><button type="button" id="mark" class="${isDone(l.id) ? '' : 'pri'}">${isDone(l.id) ? '✓ Đã học xong bài này' : 'Đánh dấu đã học xong'}</button>
+    <button type="button" id="askopen">Hỏi giảng viên về bài này</button></div></section>${askPanel('Giảng viên trả lời dựa trên nội dung bài ' + esc(l.id) + '.')}${pager(l.id)}`;
+  $('art').innerHTML = md(l.md); enhance($('art'));
+  $('mark').onclick = () => { cs().done[l.id] = !cs().done[l.id]; save(); lesson(l); renderRoute(l.id); };
+  wireAsk(l.md, `bài ${l.id} "${l.title}"`);
+}
+
+function lab(l) {
+  const st = (cs().labs[l.id] ||= { checks: [], notes: '' });
+  $('view').innerHTML = `<article class="md" id="art"></article>
+    <section class="panel"><h2>Checklist của bạn</h2>${l.criteria.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${st.checks[i] ? 'checked' : ''}><span class="md">${inl(c)}</span></label>`).join('')}</section>
+    <section class="panel"><h2>Bài nộp & ghi chú</h2><p class="note">Dán kết quả, request/response (đã che token), phân tích nguyên nhân, đề xuất fix, test case. Tự lưu khi gõ.</p>
+    <textarea id="notes">${esc(st.notes)}</textarea>
+    <div class="row"><button class="pri" type="button" id="grade">Nhờ giảng viên chấm</button><button type="button" id="sol">Xem lời giải</button><button type="button" id="askopen">Hỏi về lab này</button></div>
+    <div class="ans" id="gradeout" aria-live="polite"></div><div id="solbox"></div></section>
+    ${askPanel('Giảng viên gợi ý theo cấp, không đưa thẳng lời giải.')}${pager(l.id)}`;
+  $('art').innerHTML = md(l.md); enhance($('art'));
+  $('view').querySelectorAll('.check input').forEach(x => x.onchange = () => { st.checks[+x.dataset.i] = x.checked; save(); renderRoute(l.id); });
+  $('notes').oninput = e => { st.notes = e.target.value; save(); };
+  $('sol').onclick = () => {
+    $('solbox').innerHTML = '<p>Bạn nên tự làm xong trước. Vẫn mở lời giải? <button type="button" id="solok">Mở lời giải</button></p>';
+    $('solok').onclick = () => { $('solbox').innerHTML = '<div class="md panel" id="soltext"></div>'; $('soltext').innerHTML = md(l.solution || '_Chưa có lời giải._'); enhance($('soltext')); };
+  };
+  $('grade').onclick = () => runSample($('grade'), $('gradeout'), null,
+    `Bạn là giảng viên kỹ thuật chấm bài lab khóa ${course.id}. Chấm bài nộp của học viên theo "Tiêu chí hoàn thành" và rubric trong lời giải. Trả lời tiếng Việt, ngắn gọn: (1) tiêu chí nào đạt / chưa đạt, (2) điểm thiếu cụ thể, (3) gợi ý bước tiếp theo. KHÔNG chép lời giải cho học viên; chỉ gợi ý. Nếu bài nộp trống hoặc quá ít, nói học viên cần nộp gì.\n\n=== ĐỀ LAB ===\n${l.md}\n\n=== LỜI GIẢI & RUBRIC (chỉ dành cho bạn) ===\n${l.solution}\n\n=== BÀI NỘP CỦA HỌC VIÊN ===\n${st.notes || '(trống)'}`);
+  wireAsk(l.md, `lab ${l.id} "${l.title}"`, true);
+}
+
+function quiz() {
+  const Q = course.quiz, c = cs().quiz, last = c.attempts.at(-1);
+  $('view').innerHTML = `<div class="md"><h1>Quiz cuối khóa</h1><p>${md(Q.pass).replace(/^<p>|<\/p>\s*$/g, '')}</p><p class="note">Đáp án và giải thích chỉ hiện sau khi nộp bài.</p></div>
+    <div id="result"></div><form id="qf">${Q.qs.map(q => `<div class="q" id="q-${q.id}"><span class="qid">${esc(q.id)}</span><span class="tag">${esc(q.lo || '')}${q.must ? ' · bắt buộc đúng' : ''}</span>
+    <div class="md">${md(q.stem)}</div>${q.opts.map(o => `<label class="opt" data-k="${o.k}"><input type="radio" name="${q.id}" value="${o.k}" ${c.answers[q.id] === o.k ? 'checked' : ''}><span class="md"><b>${o.k}.</b> ${inl(o.t)}</span></label>`).join('')}
+    <div class="ex md" hidden></div></div>`).join('')}
+    <div class="row"><button class="pri" type="submit">Nộp bài</button><button type="button" id="again" hidden>Làm lại từ đầu</button><span class="note" id="left"></span></div></form>${pager('quiz')}`;
+  const f = $('qf');
+  const count = () => { const n = Q.qs.filter(q => c.answers[q.id]).length; $('left').textContent = `Đã trả lời ${n}/${Q.qs.length}`; };
+  f.onchange = e => { if (e.target.name) { c.answers[e.target.name] = e.target.value; save(); count(); } };
+  count();
+  f.onsubmit = e => {
+    e.preventDefault();
+    const miss = Q.qs.filter(q => !c.answers[q.id]);
+    if (miss.length) { $('left').textContent = `Còn ${miss.length} câu chưa trả lời: ${miss.map(q => q.id).join(', ')}`; document.getElementById('q-' + miss[0].id).scrollIntoView({ behavior: 'smooth' }); return; }
+    c.attempts.push(grade(Q, c.answers)); save(); showResult(); renderRoute('quiz');
+  };
+  $('again').onclick = () => { c.answers = {}; save(); quiz(); };
+  if (last && Q.qs.every(q => c.answers[q.id])) showResult();
+}
+function grade(Q, A) {
+  const lo = {};
+  let score = 0;
+  for (const q of Q.qs) { const ok = A[q.id] === q.ans; score += ok; (lo[q.lo] ||= [0, 0]); lo[q.lo][0] += ok; lo[q.lo][1]++; }
+  const need = Math.ceil(Q.qs.length * 0.7);
+  const lo2 = lo['LO-2'];
+  const mustOk = Q.qs.filter(q => q.must).every(q => A[q.id] === q.ans);
+  const pass = score >= need && (!lo2 || lo2[0] >= Math.ceil(lo2[1] * 0.8));
+  return { date: new Date().toLocaleString('vi-VN'), score, lo, pass, mustOk, answers: { ...A } };
+}
+function showResult() {
+  const Q = course.quiz, a = cs().quiz.attempts.at(-1);
+  const r = $('result');
+  r.innerHTML = `<section class="panel"><div class="verdict">${a.pass ? (a.mustOk ? 'Đạt quiz' : 'Đạt điểm, nhưng sai câu bắt buộc') : 'Chưa đạt'} · ${a.score}/${Q.qs.length}</div>
+    ${Object.entries(a.lo).map(([k, [o, n]]) => `<div class="lo"><span>${esc(k)}</span><div class="bar"><i class="${o / n >= .7 ? 'ok' : ''}" style="width:${100 * o / n}%"></i></div><b>${o}/${n}</b></div>`).join('')}
+    <p class="note">${a.mustOk ? '' : 'Các câu về ranh giới ủy quyền phải đúng mới đạt khóa. Đọc lại giải thích bên dưới và trao đổi với giảng viên. '}Lần nộp: ${esc(a.date)}</p></section>`;
+  for (const q of Q.qs) {
+    const box = $('q-' + q.id);
+    box.querySelectorAll('.opt').forEach(o => { o.classList.toggle('right', o.dataset.k === q.ans); o.classList.toggle('wrong', o.dataset.k === a.answers[q.id] && o.dataset.k !== q.ans); });
+    box.querySelectorAll('input').forEach(i => i.disabled = true);
+    const ex = box.querySelector('.ex'); ex.hidden = false; ex.innerHTML = md(q.expl); enhance(ex);
+  }
+  $('qf').querySelector('[type=submit]').hidden = true; $('again').hidden = false;
+  r.scrollIntoView({ behavior: 'smooth' });
+}
+
+let sample = null, abort = null;
+function runSample(btn, out, stopBtn, prompt) {
+  if (!sample) { out.textContent = 'Tính năng hỏi giảng viên chỉ chạy khi mở trang trên claude.ai.'; return; }
+  abort?.abort(); abort = new AbortController();
+  btn.disabled = true; out.textContent = 'Giảng viên đang soạn câu trả lời…'; if (stopBtn) stopBtn.hidden = false;
+  sample(prompt, { signal: abort.signal, onText: ({ text }) => { out.textContent = text; } })
+    .then(r => { out.textContent = r.text; })
+    .catch(e => { out.textContent = e?.code === 'rate_limited' ? 'Đang quá tải, thử lại sau ít phút.' : e?.code === 'not_granted' ? 'Bạn chưa cho phép trang hỏi Claude.' : (out.textContent || 'Không nhận được câu trả lời.'); })
+    .finally(() => { btn.disabled = false; if (stopBtn) stopBtn.hidden = true; });
+}
+function wireAsk(context, label, isLab) {
+  const box = $('askbox');
+  $('askopen').onclick = () => { box.hidden = false; $('askq').focus(); box.scrollIntoView({ behavior: 'smooth' }); };
+  if (!sample) { $('askopen').hidden = true; return; }
+  $('askstop').onclick = () => abort?.abort();
+  $('askgo').onclick = () => {
+    const q = $('askq').value.trim(); if (!q) { $('askq').focus(); return; }
+    runSample($('askgo'), $('askout'), $('askstop'),
+      `Bạn là giảng viên kỹ thuật của khóa ${course.id} (${course.title}), dạy một QA mới học security. Trả lời tiếng Việt, rõ ràng, có ví dụ cụ thể, dưới 300 từ, văn bản thuần (không markdown nặng). Bám nội dung ${label} bên dưới; nếu câu hỏi ngoài phạm vi, trả lời ngắn và nói rõ. ${isLab ? 'Đây là lab: chỉ gợi ý theo cấp, không đưa lời giải trọn vẹn. ' : ''}Mọi thực hành tấn công chỉ trên ứng dụng lab chạy local hoặc hệ thống có ủy quyền bằng văn bản; không hướng dẫn tấn công hệ thống thật.\n\n=== NỘI DUNG ===\n${context.slice(0, 30000)}\n\n=== CÂU HỎI CỦA HỌC VIÊN ===\n${q}`);
+  };
+}
+
+function progressMd() {
+  const c = cs(), today = new Date().toLocaleDateString('vi-VN');
+  let s = `### ${today} — ${course.id} (trang học)\n- Tiến độ: ${progress()}%\n- Bài đã học: ${course.lessons.filter(l => isDone(l.id)).map(l => l.id).join(', ') || 'chưa có'}\n`;
+  for (const l of course.labs) { const ch = c.labs[l.id]?.checks || []; s += `- ${l.id}: ${ch.filter(Boolean).length}/${l.criteria.length} tiêu chí${c.labs[l.id]?.notes ? ' (có bài nộp)' : ''}\n`; }
+  for (const a of c.quiz.attempts) s += `- Quiz ${a.date}: ${a.score}/${course.quiz.qs.length} — ${a.pass && a.mustOk ? 'Đạt' : 'Chưa đạt'} (${Object.entries(a.lo).map(([k, [o, n]]) => `${k} ${o}/${n}`).join(', ')})\n`;
+  return s;
+}
+
+function route() {
+  if (!course) { $('view').innerHTML = '<p>Chưa có khóa học nào ở trạng thái Published.</p>'; return; }
+  const id = (location.hash || '#home').slice(1);
+  document.title = course.id + ' · Phòng học';
+  const l = course.lessons.find(x => x.id === id), b = course.labs.find(x => x.id === id);
+  if (l) lesson(l); else if (b) lab(b); else if (id === 'quiz' && course.quiz) quiz(); else home();
+  renderRoute(l || b || id === 'quiz' ? id : 'home');
+  window.scrollTo(0, 0);
+}
+
+$('csel').innerHTML = DATA.courses.map(c => `<option value="${esc(c.id)}">${esc(c.id)} · ${esc(c.title)}</option>`).join('');
+$('csel').hidden = DATA.courses.length < 2;
+$('csel').onchange = e => { course = DATA.courses.find(c => c.id === e.target.value); location.hash = 'home'; route(); };
+addEventListener('hashchange', route);
+route();
+
+(async () => {
+  try {
+    sample = await window.claude?.use?.('sample') || null;
+    const [d, u] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    if (d && u) {
+      uid = await u.id();
+      db = d;
+      const snap = await db.doc('progress/' + uid).get().catch(() => null);
+      const remote = snap && (snap.data ? snap.data() : snap);
+      if (remote?.state) { try { state = JSON.parse(remote.state); } catch (e) {} } else save();
+    }
+  } catch (e) {}
+  if (sample || db) route();
+})();
+}
+</script>
+</body>
+</html>

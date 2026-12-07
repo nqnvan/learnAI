@@ -1,0 +1,21 @@
+# id	seg	offset	file(trong assets/)	gain_db	mo_ta
+# id bat dau bang ECHO -> build.sh them hieu ung vong (aecho)
+X01	C01	17.0	sfx/hit-tram.wav	-8	Hit trầm khi hiện BA CHỮ
+X02	C03	62.5	sfx/chuong-ngan.wav	-10	Chuông đồng ngân (tưởng tượng)
+X03	C05	0.5	sfx/lua-chay.wav	-14	Lửa cháy xa
+X04	C05	9.5	sfx/ban-do.wav	-9	Bàn gỗ đổ
+X05	C07	7.5	sfx/whoosh-tram.wav	-8	Sóng uy áp
+X06	C07	31.0	sfx/rac-kho.wav	-9	Tiếng 'rắc' khô thứ nhất (dùng tiếng cành/gỗ gãy, không dùng tiếng xương)
+X07	C07	31.6	sfx/rac-kho.wav	-9	Tiếng 'rắc' khô thứ hai
+X08	C08	73.2	sfx/ren-dat.wav	-12	Ấn tổ rung
+X09	C10	39.3	sfx/rut-kiem.wav	-8	Rút kiếm
+X10	C10	46.0	sfx/vo-khien.wav	-7	Khiên đồng vỡ
+X11	C10	52.3	sfx/chuong-the.wav	-5	CHUÔNG THỆ kêu (dài, vang)
+X12	C10	57.5	sfx/su-ran.wav	-9	Sứ rạn
+X13	C10	65.0	sfx/roi-thich.wav	-10	Rơi xuống đường
+X14	FB1	0.0	sfx/whoosh-fb.wav	-12	Whoosh flashback
+X15	FB23	0.0	sfx/whoosh-fb.wav	-12	Whoosh flashback
+ECHO1	FB1	0.2	vo/VO_FB1.wav	-4	Tiếng vọng: 'Đứng nhìn mà không đuổi, cũng là hại.' (build.sh tự thêm echo)
+ECHO3	FB23	2.2	vo/VO_FB3.wav	-4	Tiếng vọng: 'Ta thề: châu ban, có ấn châu.' (build.sh tự thêm echo)
+X16	C12	0.0	sfx/dam-dong.wav	-16	Đám đông, đuốc
+X17	C12	16.3	sfx/da-thich.wav	-12	Đá chạm (nhẹ)

@@ -1,0 +1,10 @@
+# id	seg_from	off_from	seg_to	off_to	file(assets/music/)	gain_db	mood
+M01	C01	0	C02	0	M01-hook.mp3	-20	Hook: drone/ambient tối, nhịp trầm chậm (Mood: Dark; Genre: Ambient/Cinematic)
+M02	C02	0	C03	28	M02-mo-dau.mp3	-22	Mở đầu: bí ẩn, êm, tiết tấu chậm; ưu tiên nhạc cụ dây gảy/sáo nếu có (Mood: Calm/Dark; Genre: Ambient/Cinematic)
+M03	C03	28	C03	54	M03-con-de.mp3	-22	Chuyện con dê: vui, nhẹ, pizzicato (Mood: Funny/Happy; Genre: Children's/Classical — chọn bài không trẻ con quá)
+M04	C03	54	C05	0	M04-chuong-the.mp3	-22	Chuông Thệ + Tống Cương: bí ẩn chuyển căng (Mood: Dark; Genre: Cinematic)
+M05	C05	0	C08	0	M05-don-ep.mp3	-21	Dồn ép: căng dần, ostinato, bộ dây trầm (Mood: Dramatic/Dark)
+M06	C08	0	C10	0	M06-ky-khe.mp3	-23	Ký khế + chuẩn bị: hồi hộp tối giản, pulse; hạ sâu ở hai nhịp 'Chuông im' (Mood: Dark; Genre: Ambient)
+M07	C10	0	C10	52	M07-dem-thu-ba.mp3	-20	Đêm thứ ba: build tới cao trào, cắt sạch trước tiếng chuông (Mood: Dramatic; Genre: Cinematic)
+M08	C10	57	C12	0	M08-ba-chu.mp3	-21	Lật bài: cinematic tối, dâng, trang nghiêm (Mood: Dramatic/Inspirational nhẹ)
+M09	C12	0	END	5	M09-cai-gia.mp3	-22	Cái giá & kết: buồn, lắng, piano/bộ dây (Mood: Sad/Calm)

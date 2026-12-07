@@ -1,0 +1,22 @@
+{
+ "accepted_date": "2026-12-06",
+ "project": "project",
+ "tc_expected": {
+  "TC-RATE-001": "8c387ca8d907265fef349707450424f8e24665f7ac8e5651ee42fb1432e642f5"
+ },
+ "tests": {
+  "04-qa/automation/rating.spec.ts::TC-RATE-001": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(\"C\u1ea3m \u01a1n b\u1ea1n \u0111\u00e3 \u0111\u00e1nh gi\u00e1 4 sao\")",
+     "s": "page.getByRole(\"status\")"
+    }
+   ],
+   "line": 4,
+   "spec": "04-qa/automation/rating.spec.ts",
+   "tc": "TC-RATE-001"
+  }
+ },
+ "tool": "qa-guard",
+ "version": 1
+}

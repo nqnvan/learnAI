@@ -1,0 +1,19 @@
+# seg	vo	est_dur	tail_pad	chuong_youtube
+# vo: ten file trong assets/vo/ (khong can duoi; .wav/.mp3/.m4a deu duoc). '-' = khong co giong (flashback/ket)
+C01	VO_C01	22	0.5	Ba chữ
+C02	VO_C02	73	0.5	Ruộng tổ không thể cướp
+C03	VO_C03	81	0.5	Con dê của lão Hứa
+C04	VO_C04	51	0.5	Tờ khế của lão Tống
+C05	VO_C05	34	0.5	Dồn đến đường cùng
+C06	VO_C06	28	0.5	-
+C07	VO_C07	54	0.5	-
+C08	VO_C08	96	0.5	Ký khế
+C09	VO_C09	31	0.5	-
+C10	VO_C10	75	0.5	Đêm thứ ba
+C11A	VO_C11A	20	0.3	Dòng mười bảy
+FB1	-	3	0	-
+C11B	VO_C11B	13	0.3	-
+FB23	-	5	0	-
+C11C	VO_C11C	28	0.5	-
+C12	VO_C12	71	0.8	Cái giá
+END	-	5	0	-

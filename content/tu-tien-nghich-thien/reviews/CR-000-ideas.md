@@ -1,0 +1,36 @@
+# CR-000: Review ideas.md (review nhanh trước khi trình chủ văn phòng)
+
+| Trường | Giá trị |
+|---|---|
+| Đối tượng | content/tu-tien-nghich-thien/ideas.md (đọc kèm brief.md — brief còn Draft) |
+| Vòng | 1 / 2 |
+| Người review | content-reviewer |
+| Phạm vi | Chỉ mục 1, 6, 7, 10 (theo yêu cầu bước 4 /content); trọng tâm top 3 (IDEA-005, 004, 001) + dự bị IDEA-003 |
+| Kết luận | Changes Requested — không loại ý tưởng nào; cả 4 đều **Giữ có điều kiện** (điều kiện ở bảng Nhận xét, phải vá khi viết kịch bản) |
+
+## Checklist
+| # | Tiêu chí | Kết quả | Ghi chú |
+|---|---|---|---|
+| 1 | Khớp brief | Đạt có điều kiện | Không ý tưởng nào có tuyến tình cảm đôi lứa (đã soát cả 4: chỉ có sư đồ, gia tộc, đồng môn, mẹ/em gái, ân oán). Không có deus ex machina ở cấp ý tưởng. Mỗi ý tưởng vẫn còn 1–2 lỗ hổng logic (xem Nhận xét). |
+| 2–5, 8, 9, 11 | Ngoài phạm vi vòng này | N/A | Sẽ kiểm ở bước review kịch bản/video. |
+| 6 | Bản quyền & quyền sử dụng | Đạt có điều kiện | Không ý tưởng nào chép cốt truyện cụ thể. Điểm gần nhất: IDEA-005 có khung "thầy dạy tận tình để đoạt xá trò, trò biết và phản đòn" giống arc Mặc Cư Nhân (Mặc đại phu) – Hàn Lập trong *Phàm Nhân Tu Tiên*; tàn hồn ký trong vật cũng gợi Dược Lão (*Đấu Phá Thương Khung*), Tư Đồ Nam (*Tiên Nghịch*). Đây là trope chung, nhưng phải giữ các điểm khác biệt. IDEA-004: "ông lão quét sân là cao nhân ẩn" gợi Tảo Địa Tăng (*Thiên Long Bát Bộ*) — trope chung, rủi ro thấp. Tên riêng: chưa tra trùng (đúng như brief đã ghi, phải tra trước sản xuất). |
+| 7 | Pháp lý & quảng cáo | Đạt có điều kiện | Rủi ro chính là chính sách quảng cáo YouTube (chưa bật kiếm tiền nên không chặn). IDEA-001: trẻ vị thành niên bị nuôi để lấy máu luyện đan → nhóm "bạo lực liên quan trẻ vị thành niên", dễ bị hạn chế quảng cáo, giới hạn độ tuổi nếu thể hiện bằng hình. Không có cam kết sai, không quảng cáo. Kết luận chính sách cụ thể nên đối chiếu lại Advertiser-friendly guidelines khi bật kiếm tiền. |
+| 10 | Nhạy cảm & đạo đức | Đạt có điều kiện | Không phân biệt, không chính trị/tôn giáo thực. IDEA-001 cần xử lý nội dung trẻ em ngoài khung hình. Không ý tưởng nào cổ vũ tự hại; "tự đầu độc" của Tạ Khô là cái giá trong truyện, không hướng dẫn thực tế (thảo dược hư cấu). |
+
+## Nhận xét
+| # | Mức | Vị trí | Vấn đề | Đề xuất sửa | Phản hồi người làm |
+|---|---|---|---|---|---|
+| 1 | Bắt buộc | IDEA-005 toàn ý tưởng | Khung cốt truyện gần arc Mặc Cư Nhân – Hàn Lập (*Phàm Nhân Tu Tiên*). | Giữ các điểm khác: tàn hồn trong đèn từ đường (không phải người sống/thầy thuốc), vòng lặp 60 năm qua gia phả, Giả Kiếp Đan, luật ba hơi thở. Không dùng: thầy là đại phu, công pháp trường sinh truyền cho trò, độc/khống chế bằng thuốc, nô bộc bị luyện thành con rối. | |
+| 2 | Bắt buộc (logic) | IDEA-005 cài cắm 1 | Nếu lão từng đoạt xá thành công thì ba thiên tài đã "sống dưới tay lão", sao lão vẫn ở trong đèn? Chưa giải thích vì sao lần nào cũng chết và lão quay về đèn. | Nêu luật: thân Trúc Mạch không chứa nổi hồn Hóa Thần quá vài năm/không thành, hồn phải lui về đèn → chính là lý do "đèn tắt thì ta không có chỗ về". Thêm vì sao lão chọn ngưỡng Trúc Mạch (thức hải mở nhưng hồn chủ còn yếu). | |
+| 3 | Bắt buộc (logic) | IDEA-005 cao trào | Lão Hóa Thần (dù tàn hồn) dễ dò ra khí tức giả; và ngoài Lâu Tịch có ai khác đang đột phá/thức hải mở trong ba hơi thở không? | Cài: tàn hồn yếu, chỉ cảm khí tức qua ánh đèn, không dò sâu được (nêu sớm); Lâu Tịch uống đan đúng "thời khắc" lão định sẵn (cài 4) nên lão không có lý do nghi; từ đường biệt lập, đêm đó không ai khác ở gần. | |
+| 4 | Bắt buộc (logic) | IDEA-004 cú lật | "Hút linh lực của **mọi kẻ** trong ranh giới trận" thì đệ tử Thạch Bình Tông cũng bị hút → "đệ tử bình thường phản công" mâu thuẫn. | Giới hạn mục tiêu bằng một luật đã cài: chỉ hút người không mang ngọc bài/ấn môn phái (cài cảnh phát ngọc bài hoặc ông khắc văn vào ngọc bài), hoặc chỉ hút người vào qua khe trận bị mở. Phó tông chủ đứng ở trận nhãn — nêu rõ ông ta bị hút hay không và vì sao. | |
+| 5 | Nên (logic) | IDEA-004 cài cắm 3 | Ông phát hiện ấn trận nhãn bị động **một năm trước**, nhưng đã khắc đảo lưu văn **12 năm**. Động cơ bắt đầu 12 năm trước chưa có. | Thêm lý do khởi đầu 12 năm trước (vd. lần trận nhãn từng bị phá trong biến cố cũ khiến sư phụ ông chết), sự kiện một năm trước chỉ là xác nhận nghi ngờ. Nêu rõ luật "tự kích hoạt khi trận nhãn bị chiếm" trước cao trào. | |
+| 6 | Bắt buộc (chính sách, đạo đức) | IDEA-001 logline, phản diện, kết | Trẻ vị thành niên (Tạ Khô 17 tuổi, 35 đứa trẻ) bị nuôi lấy máu luyện đan → rủi ro hạn chế quảng cáo/giới hạn độ tuổi, nhạy cảm. | Không mô tả hay vẽ cảnh huyết luyện, máu, thân thể trẻ em; "biến mất" xảy ra ngoài khung hình, chỉ dùng ẩn dụ (lò đan, móng tay tím, giường trống). Cân nhắc nâng tuổi Tạ Khô lên 18+ và gọi "đan đồng" chung, không nhấn "trẻ em". Đổi tiêu đề "Lò Người" sang tên ít sốc hơn nếu tính bật kiếm tiền. Khi đăng đặt "Không dành cho trẻ em". | |
+| 7 | Bắt buộc (logic) | IDEA-001 cái giá | Tỏa Mạch = hàn tâm thảo + xích viêm quả. Tạ Khô chỉ nếm đan có hàn tâm thảo; nếu cậu không nhận xích viêm quả thì cậu **không** trúng độc → cái giá mất tác dụng. | Cài rõ: thuốc bổ "nuôi" đan đồng hằng ngày cũng có xích viêm quả (lão nuôi máu cho đủ tốt) → cậu biết mình cũng trúng mà vẫn làm. | |
+| 8 | Nên (logic) | IDEA-001 phản diện | Ba năm, lão Ngưng Đan không vận toàn lực lần nào (đánh nhau, luyện đan lớn)? Nếu có, độc đã phát sớm. Sau khi lão đổ xuống, ai/cái gì kết thúc lão? | Nêu lão ẩn cư trong cốc, chỉ vận toàn lực khi huyết luyện (3 năm/lần — mẻ trước xảy ra trước khi Tạ Khô bắt đầu bỏ thuốc). Kết lão bằng phương tiện đã cài (vd. chính lò đan/trận huyết luyện phản phệ), tránh chi tiết giết người dã man. | |
+| 9 | Bắt buộc (logic) | IDEA-003 cú lật | Phản diện được tả là "cẩn thận, biết luật tâm ma thệ, định giết qua tay người khác" — vậy mà bỏ qua phần định nghĩa "hại" là tự dưng ngu đi, vi phạm luật đối thủ thông minh. Ngoài ra chưa rõ vì sao hắn không cướp đất bằng vũ lực mà phải ký khế. | Giấu định nghĩa ở chỗ hợp lý: "điều khoản chung" theo mẫu bắt buộc của phường khế ước (ai cũng ký, cài sớm), hoặc dẫn chiếu sang văn bản khác. Cài luật: linh điền tổ truyền chỉ đổi chủ qua khế ước tự nguyện có lời thề (ấn gia tộc trên đất). | Đã sửa trong CNT-001: định nghĩa nằm ở dòng 17 bản Lệ chung riêng của trấn (dẫn chiếu tự động, khế giữ nguyên mẫu châu); phản diện thử lời thề bằng Chuông Thệ, chỉ thiếu thông tin về bản sửa của trấn; cài lời 2:00–2:30, cài hình 1:35 và 5:50. Luật ấn tổ nêu ~0:50–1:15. |
+| 10 | Gợi ý | IDEA-003 hook | "Ba chữ" chưa khớp với định nghĩa dài ("sai khiến, ngầm cho phép hoặc trả công"). | Chốt đúng 3 chữ quyết định (vd. "ngầm cho phép") và đặt ở dòng 17 như hook hứa. | Đã sửa trong CNT-001: chốt "ngầm cho phép" ở dòng 17; hook đổi thành "dòng thứ mười bảy của một bức Lệ chung". |
+| 11 | Gợi ý | Tất cả | Tên tạm (Bích Lô Cốc, Thạch Bình Tông, Lâu Tịch, Giả Kiếp Đan, Tỏa Mạch...) chưa tra trùng. | Tra trước khi viết kịch bản như brief yêu cầu. | IDEA-003/CNT-001: đã tra tên chính, kết quả trong file kịch bản; đổi họ phản diện Đoạn → Khuất. Các ý tưởng khác chưa tra (chưa được chọn). |
+
+## Câu hỏi mở (chuyển chủ văn phòng)
+- Có dự định bật kiếm tiền không? Nếu có, IDEA-001 nên được xếp sau hoặc làm "nhẹ tay" theo nhận xét 6; nên đối chiếu Advertiser-friendly content guidelines hiện hành của YouTube trước khi đăng.

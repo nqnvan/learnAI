@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Văn phòng AI 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: vui tươi, dễ thương như một tập anime đời thường nơi công sở.
+   IDEA: một sa bàn (diorama) búp bê cắt mặt trước — nhìn thẳng vào văn phòng như sân khấu.
+   PICTURE: cảnh 3D toon-shading toàn màn hình, nhân vật chibi viền đen, hoa anh đào rơi.
+   COLOUR and TYPE: trời xanh nhạt → hồng phấn, gỗ ấm, mỗi phòng một màu pastel; Nunito tròn.
+   LAYOUT: cảnh tràn màn hình; bảng điều khiển nhỏ góc trên trái, thẻ nhân vật góc dưới. */
+:root{color-scheme:light dark;--panel:light-dark(#fffffff0,#231a33f0);--ink:light-dark(#2a1d33,#fbeefd);--sub:light-dark(#6d5a78,#cdb9d8);--acc:#ff5c9a;--line:light-dark(#2a1d33,#fbeefd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(#bfe3ff,#ffe3f1)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;background:var(--panel);border:2.5px solid var(--line);border-radius:18px;box-shadow:4px 4px 0 var(--line);padding:14px 16px;backdrop-filter:blur(6px)}
+#hud{top:14px;left:14px;max-width:min(430px,calc(100vw - 28px))}
+h1{margin:0;font-size:24px;line-height:1.1;font-weight:900}
+#hud p{margin:4px 0 10px;color:var(--sub);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:800 14px Nunito,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px;padding:0 13px;min-height:36px;cursor:pointer}
+button:hover{background:#ff5c9a22}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--line)}
+.zones{margin-top:8px}.zones button{font-size:13px;min-height:32px;padding:0 10px}
+.zones button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1.5px solid var(--line);vertical-align:-1px}
+#card{left:14px;bottom:14px;width:min(360px,calc(100vw - 28px));display:none}
+#card.show{display:block;animation:pop .25s ease-out}
+#card .tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;border:2px solid var(--line);color:#2a1d33}
+#card h2{margin:6px 0 2px;font-size:22px;line-height:1.15}
+#card code{font:700 13px ui-monospace,Menlo,monospace;color:var(--sub)}
+#card p{margin:6px 0 0;font-size:15px}
+#card .x{position:absolute;top:8px;right:8px;min-height:32px;width:32px;padding:0}
+#hint{position:fixed;right:14px;bottom:14px;font-size:13px;font-weight:700;color:#2a1d33;background:#ffffffc0;border-radius:999px;padding:4px 12px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:900;font-size:20px;color:#2a1d33}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button.tg{min-height:30px;font-size:12px;padding:0 12px;flex:none}
+.panel.min{padding-block:8px}#hud.min #hudB,#log.min #logL,#log.min .now{display:none}
+#log{top:14px;right:14px;width:min(340px,calc(100vw - 28px));padding:12px 12px 8px;display:flex;flex-direction:column;max-height:min(62vh,560px,calc(100vh - var(--pipH,0px) - 40px))}
+#log b{font-size:18px;font-weight:900}
+.now{font-size:13px;color:var(--sub);margin:2px 0 6px}.now span{color:var(--ink);font-weight:800}
+#logL{list-style:none;margin:0;padding:0 4px 0 0;overflow-y:auto;flex:1;font-size:14px;line-height:1.35}
+#logL li{padding:6px 8px;border-radius:10px;margin-bottom:4px;background:light-dark(#f6f0fa,#2e2440)}
+#logL li[tabindex]{cursor:pointer}#logL li[tabindex]:hover{outline:2px solid var(--acc)}
+#logL li.task{background:light-dark(#ffeaf3,#3a2440)}
+#logL li.sys{background:light-dark(#fff6cf,#3a3420)}#logL li.done{background:light-dark(#e3f8e9,#1f3a2a)}
+.who{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:var(--sub)}
+.who i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.who time{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}.panel{z-index:2}#pipFrame{z-index:1}
+.bub{position:absolute;left:0;top:0;max-width:240px;background:#fff8c4;color:#2a1d33;border:2.5px solid #2a1d33;border-left-width:7px;border-radius:14px;padding:5px 10px 6px;font-size:13.5px;line-height:1.3;font-weight:700;box-shadow:3px 3px 0 #2a1d3355;will-change:transform}
+.bub b{display:block;font-size:11px;font-weight:900;color:#6d5a78}
+.bub::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#2a1d33;border-bottom:0}
+#pipFrame{position:fixed;border:3px solid #2a1d33;border-radius:14px;box-shadow:4px 4px 0 #2a1d33;pointer-events:none;display:none}
+#pipFrame span{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);background:#ff5c9a;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card #cStat{color:var(--acc);font-weight:800;font-size:14px}
+@keyframes pop{from{transform:translateY(10px) scale(.97);opacity:0}}
+@media(prefers-reduced-motion:reduce){#card.show{animation:none}}
+@media(max-width:1000px){#hud{max-width:300px}#log{width:280px}#hud p{display:none}h1{font-size:20px}button{min-height:32px;font-size:13px;padding:0 10px}}
+@media(max-width:600px){#hud{padding:10px 12px;max-width:calc(100vw - 28px)}h1{font-size:20px}#hud p{display:none}#hint{display:none}.zones button{min-height:30px}#log{top:auto;bottom:14px;left:14px;right:14px;width:auto;max-height:32vh}#card{bottom:calc(32vh + 24px)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="load">Đang dựng văn phòng…</div>
+<canvas id="c" aria-label="Mô hình 3D văn phòng AI phong cách anime"></canvas>
+<div id="hud" class="panel">
+  <div class="ph"><h1>Văn phòng AI của tôi</h1><button id="hudT" class="tg" aria-controls="hudB">Ẩn</button></div>
+  <div id="hudB">
+  <p>23 nhân viên AI ở 7 phòng ban. Màn chính xem toàn cảnh; cửa sổ nhỏ góc phải cận cảnh đội đang làm. Bấm vào nhân vật để xem vai trò.</p>
+  <div class="row" id="views">
+    <button data-v="front" class="on">Toàn cảnh</button>
+    <button data-v="top">Từ trên</button>
+    <button data-v="iso">Góc nghiêng</button>
+    <button id="spin">Tự xoay</button>
+    <button id="tags" class="on">Nhãn tên</button>
+    <button id="follow">Theo dõi đội</button>
+    <button id="pipB" class="on">Cận cảnh nhỏ</button>
+    <button id="pause">Tạm dừng</button>
+  </div>
+  <div class="row zones" id="zones"></div>
+  </div>
+</div>
+<aside id="log" class="panel" aria-label="Trao đổi giữa nhân viên">
+  <div class="ph"><b>Trao đổi</b><button id="logT" class="tg" aria-controls="logL">Ẩn</button></div>
+  <div class="now">Tác vụ: <span id="taskNow">đang chờ…</span></div>
+  <ol id="logL" aria-live="polite"></ol>
+</aside>
+<div id="card" class="panel" role="dialog" aria-live="polite">
+  <button class="x" id="close" aria-label="Đóng">✕</button>
+  <span class="tag" id="cTag"></span>
+  <h2 id="cName"></h2><code id="cId"></code>
+  <p id="cDesc"></p>
+  <p id="cStat"></p>
+</div>
+<div id="bub" aria-hidden="true"></div>
+<div id="pipFrame"><span id="pipL">Cận cảnh: đang chờ tác vụ…</span></div>
+<div id="hint">Kéo để xoay · cuộn để phóng to · chuột phải để dời</div>
+
+<script type="module">
+{
+const THREE = await import('three');
+const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+try { await document.fonts.load('900 40px Nunito'); } catch(e) {}
+
+const ZONES = {
+  pm:  {name:'PM',            c:'#ff8fab', x:-15.5, z:-8,  w:7,  d:7, stage:1},
+  ba:  {name:'BA / BO',       c:'#ffc65c', x:-8,    z:-8,  w:7,  d:7, stage:1},
+  tr:  {name:'Đào tạo',       c:'#ffa36c', x:0,     z:-8,  w:8,  d:7, stage:1},
+  ct:  {name:'Nội dung',      c:'#ff86d6', x:11.5,  z:-8,  w:13, d:7, stage:1},
+  dev: {name:'Dev',           c:'#6ec6ff', x:-13,   z:2.5, w:12, d:9, cols:3},
+  ai:  {name:'Phòng AI',      c:'#5ee0b0', x:-2.75, z:2.5, w:7,  d:9, cols:2},
+  qa:  {name:'QA',            c:'#b39dff', x:10,    z:2.5, w:17, d:9, cols:4},
+};
+const AGENTS = [
+  ['pm','pm','Quản lý dự án','Phạm vi, ưu tiên, kế hoạch, rủi ro và quyết định Go/No-Go.'],
+  ['ba','ba','Phân tích nghiệp vụ','Yêu cầu, user story, acceptance criteria, quy tắc nghiệp vụ.'],
+  ['training-manager','tr','Trưởng phòng Đào tạo','Nhu cầu đào tạo, ma trận năng lực, lộ trình học, phê duyệt khóa học.'],
+  ['training-instructor','tr','Giảng viên kỹ thuật','Soạn bài giảng, lab, quiz kỹ thuật và chấm bài.'],
+  ['content-creator','ct','Sáng tạo nội dung','Ý tưởng, content brief, bài đăng, kịch bản video, caption.'],
+  ['content-reviewer','ct','Biên tập kiểm duyệt','Duyệt nội dung: đúng brief, giọng thương hiệu, bản quyền, chính sách nền tảng.'],
+  ['ai-video-producer','ct','Sản xuất video AI','Storyboard, shot list, prompt tạo hình/giọng đọc, dựng video.'],
+  ['dev-manager','dev','Trưởng phòng Dev','Kiến trúc, phân bổ nguồn lực, duyệt thiết kế kỹ thuật.'],
+  ['dev-lead','dev','Trưởng nhóm Dev','Chia task, code review, chuẩn code.'],
+  ['dev-member','dev','Lập trình viên','Viết code và unit test theo task.'],
+  ['qa-manager','qa','Trưởng phòng QA','Chiến lược test, chất lượng tổng thể, ký QA sign-off.'],
+  ['qa-lead','qa','Trưởng nhóm QA','Test plan, phân công QA, review test case vòng 1.'],
+  ['qa-test-designer','qa','Thiết kế test case','Viết test case từ user story và acceptance criteria.'],
+  ['qa-manual-tester','qa','Kiểm thử thủ công','Thực thi test case, báo bug, verify bug đã sửa.'],
+  ['qa-automation','qa','Kiểm thử tự động','Viết và duy trì automation test (UI, API, CI).'],
+  ['qa-performance','qa','Kiểm thử hiệu năng','Load, stress, spike, soak test; tìm điểm nghẽn.'],
+  ['qa-security','qa','Kiểm thử bảo mật','SAST, DAST, quét dependency, đối chiếu OWASP.'],
+  ['qa-pentest','qa','Pentester','Pentest thủ công trong phạm vi được ủy quyền.'],
+  ['ai-manager','ai','Trưởng phòng AI','Tiếp nhận mọi yêu cầu cập nhật AI, phân tích ảnh hưởng, quyết định triển khai.'],
+  ['ai-developer','ai','Kỹ sư phát triển AI','Làm agent, skill, workflow, prompt, mô hình 3D; triển khai sau khi được duyệt.'],
+  ['ai-qa','ai','Kỹ sư QA AI','Đánh giá, review và chạy AI eval cho mọi thay đổi trước khi triển khai.'],
+  ['ai-researcher','ai','Nhà nghiên cứu AI','Cập nhật liên tục tin AI mới, đề xuất áp dụng khi phù hợp.'],
+];
+const ORCH = ['orchestrator','core','Điều phối viên','Nhận yêu cầu từ chủ văn phòng, giao việc cho đúng phòng ban, chuyển kết quả và báo cáo lại.'];
+
+const HAIR = ['#3b2a4a','#f6d36b','#ff7aa8','#6aa8ff','#a77bff','#ff9f5a','#4fd1c5','#eeeaf6','#8b4a2b','#2f3a66','#e05a5a'];
+const EYES = ['#3f5cff','#e8467c','#21a06b','#7b3cff','#f07a24','#1d8fb5'];
+const STAGE_H = 0.6;
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xffe9f3, 60, 110);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 4; controls.maxDistance = 80;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffd6e8, 1.5));
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.9);
+sun.position.set(14, 24, 16); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-26, right:26, top:22, bottom:-22, near:1, far:80});
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+
+const grad = new THREE.DataTexture(new Uint8Array([90, 175, 255]), 3, 1, THREE.RedFormat);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+const mats = {};
+const toon = (c, emi) => mats[c + (emi||'')] ||= new THREE.MeshToonMaterial({color:c, gradientMap:grad, emissive: emi||0x000000});
+const OL = new THREE.MeshBasicMaterial({color:0x2a1d33, side:THREE.BackSide});
+function T(geo, c, ol = 0.05, emi) {
+  const m = new THREE.Mesh(geo, toon(c, emi)); m.castShadow = true; m.receiveShadow = true;
+  if (ol) { const o = new THREE.Mesh(geo, OL); o.scale.setScalar(1 + ol); o.raycast = () => {}; m.add(o); }
+  return m;
+}
+const at = (m, x, y, z) => (m.position.set(x, y, z), m);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+
+function labelTex(text, bg, fg = '#2a1d33', fs = 64) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  g.font = `900 ${fs}px Nunito, sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + fs * 1.2, h = Math.ceil(fs * 1.7);
+  cv.width = w; cv.height = h;
+  g.font = `900 ${fs}px Nunito, sans-serif`;
+  g.fillStyle = '#2a1d33'; g.beginPath(); g.roundRect(4, 8, w - 8, h - 10, h / 2); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 12, h - 14, h / 2); g.fill();
+  g.lineWidth = 5; g.strokeStyle = '#2a1d33'; g.stroke();
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, (w - 8) / 2, h / 2 - 4);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return {t, ratio: w / h};
+}
+function sprite(text, bg, height, fg) {
+  const {t, ratio} = labelTex(text, bg, fg);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false}));
+  s.scale.set(height * ratio, height, 1); return s;
+}
+
+// ---------- room ----------
+const room = new THREE.Group(); scene.add(room);
+const floor = T(box(41, 0.4, 26), '#f3d6ad', 0.004); at(floor, 0, -0.2, 0.5); room.add(floor);
+for (let i = -20; i <= 20; i += 2.5) { const p = new THREE.Mesh(box(0.04, 0.01, 26), new THREE.MeshBasicMaterial({color:0xe2bf91})); at(p, i, 0.005, 0.5); room.add(p); }
+const stage = T(box(41, STAGE_H, 8.2), '#ecc999', 0.004); at(stage, 0, STAGE_H / 2, -8.2); room.add(stage);
+for (let i = 1; i < 3; i++) { const h = STAGE_H * (3 - i) / 3; room.add(at(T(box(6, h, 0.4), '#e0b884', 0.01), 0, h / 2, -4.1 + 0.4 * i - 0.2)); }
+const back = T(box(41, 6, 0.5), '#fff3e4', 0.004); at(back, 0, 3, -12.55); room.add(back);
+for (const sx of [-1, 1]) { const w = T(box(0.5, 6, 26), '#ffeedd', 0.004); at(w, sx * 20.75, 3, 0.5); room.add(w); }
+const trim = T(box(41, 0.3, 0.6), '#ffb3cc', 0.02); at(trim, 0, 6.1, -12.5); room.add(trim);
+for (const wx of [-16, -9.5, 9.5, 16]) {
+  const fr = T(box(4.4, 2.8, 0.2), '#ffffff', 0.02); at(fr, wx, 3.9, -12.25); room.add(fr);
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.MeshBasicMaterial({color:0xaee0ff})); at(gl, wx, 3.9, -12.14); room.add(gl);
+  const bar = T(box(0.12, 2.4, 0.1), '#ffffff', 0); at(bar, wx, 3.9, -12.1); room.add(bar);
+  for (let k = 0; k < 3; k++) { const cl = new THREE.Mesh(new THREE.SphereGeometry(0.35 + k * 0.1, 12, 8), new THREE.MeshBasicMaterial({color:0xffffff})); cl.scale.z = 0.1; at(cl, wx - 0.9 + k * 0.6, 4.4 + (k % 2) * 0.12, -12.12); room.add(cl); }
+}
+{ // big screen
+  const sc = T(box(7.2, 2.6, 0.25), '#2a1d33', 0.02); at(sc, 0, 3.9, -12.2); room.add(sc);
+  const {t} = labelTex('✦ MY AI OFFICE ✦', '#ff5c9a', '#ffffff', 80);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 2.1), new THREE.MeshBasicMaterial({map:t, transparent:true})); at(p, 0, 3.9, -12.05); room.add(p);
+}
+
+function plant(x, y, z, s = 1) {
+  const g = new THREE.Group();
+  g.add(at(T(new THREE.CylinderGeometry(0.35, 0.28, 0.6, 16), '#ff9fb8'), 0, 0.3, 0));
+  [[0, 1.0, 0, 0.5], [0.3, 1.3, 0.1, 0.38], [-0.28, 1.25, -0.05, 0.4], [0, 1.55, 0, 0.32]].forEach(([a, b, c, r]) => g.add(at(T(new THREE.IcosahedronGeometry(r, 1), '#7fd48b'), a, b, c)));
+  g.position.set(x, y, z); g.scale.setScalar(s); room.add(g);
+}
+plant(-19.2, 0, 12.2, 1.2); plant(19.2, 0, 12.2, 1.2); plant(-19.3, STAGE_H, -11.6); plant(19.3, STAGE_H, -11.6);
+
+// ---------- characters ----------
+const agents = [], pickables = [];
+let hairI = 0;
+function chibi(info, hair, eye, outfit, style) {
+  const g = new THREE.Group();
+  const body = T(new THREE.CapsuleGeometry(0.3, 0.42, 6, 16), outfit); at(body, 0, 0.6, 0); g.add(body);
+  const collar = T(new THREE.ConeGeometry(0.2, 0.18, 3), '#ffffff', 0.03); collar.rotation.x = Math.PI; at(collar, 0, 0.98, 0.18); g.add(collar);
+  const arms = [], feet = [];
+  for (const s of [-1, 1]) { const a = T(new THREE.CapsuleGeometry(0.09, 0.32, 4, 8), outfit, 0.08); at(a, s * 0.36, 0.62, 0.05); a.rotation.z = s * 0.25; g.add(a); arms.push(a); }
+  for (const s of [-1, 1]) { const f = T(new THREE.SphereGeometry(0.12, 12, 8), '#4a3a5c', 0.08); f.scale.set(0.9, 0.6, 1.3); at(f, s * 0.14, 0.08, 0.04); g.add(f); feet.push(f); }
+  const doc = T(box(0.34, 0.44, 0.06), '#ffffff', 0.08); at(doc, 0.18, 0.72, 0.36); doc.rotation.z = -0.15; doc.visible = false; g.add(doc);
+  doc.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.08), new THREE.MeshBasicMaterial({color:outfit})), 0, 0.1, 0.032));
+  const head = new THREE.Group(); at(head, 0, 1.42, 0); g.add(head);
+  head.add(T(new THREE.SphereGeometry(0.5, 32, 20), '#ffe4d2', 0.035));
+  const cap = T(new THREE.SphereGeometry(0.535, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, 0.03); cap.rotation.x = -0.35; at(cap, 0, 0.03, -0.02); head.add(cap);
+  for (const bx of [-0.26, 0, 0.26]) { const b = T(new THREE.SphereGeometry(0.17, 12, 8), hair, 0.06); b.scale.set(1.1, 1.3, 0.5); at(b, bx, 0.27 - Math.abs(bx) * 0.25, 0.4); head.add(b); }
+  if (style === 0) { const l = T(new THREE.CapsuleGeometry(0.42, 0.55, 6, 16), hair, 0.03); l.scale.z = 0.55; at(l, 0, -0.32, -0.25); head.add(l); }
+  if (style === 1) for (const s of [-1, 1]) { const tt = T(new THREE.CapsuleGeometry(0.15, 0.5, 6, 12), hair, 0.06); at(tt, s * 0.6, -0.15, -0.1); tt.rotation.z = s * 0.35; head.add(tt); head.add(at(T(new THREE.SphereGeometry(0.08, 8, 6), '#ff5c9a', 0.1), s * 0.5, 0.22, -0.05)); }
+  if (style === 2) for (let k = 0; k < 5; k++) { const sp = T(new THREE.ConeGeometry(0.13, 0.4, 6), hair, 0.06); const ang = -0.9 + k * 0.45; at(sp, Math.sin(ang) * 0.32, 0.5 + Math.cos(ang) * 0.05, -0.1); sp.rotation.z = -ang * 0.8; head.add(sp); }
+  if (style === 3) { const ah = T(new THREE.ConeGeometry(0.05, 0.35, 5), hair, 0.08); at(ah, 0.05, 0.62, 0.05); ah.rotation.z = -0.5; head.add(ah); }
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    const e = new THREE.Group(); at(e, s * 0.17, -0.05, 0.445); e.rotation.y = s * 0.35;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), new THREE.MeshBasicMaterial({color:eye})); iris.scale.set(0.8, 1.25, 0.3);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({color:0x1b1028})); pup.scale.set(0.9, 1.3, 0.3); at(pup, 0, -0.02, 0.02);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({color:0xffffff})); at(hl, s * -0.025, 0.05, 0.035);
+    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.03), new THREE.MeshBasicMaterial({color:0x2a1d33})); at(lash, 0, 0.12, 0.01); lash.rotation.z = s * -0.15;
+    e.add(iris, pup, hl, lash); head.add(e); eyes.push(e);
+  }
+  for (const s of [-1, 1]) { const bl = new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), new THREE.MeshBasicMaterial({color:0xff8fb1, transparent:true, opacity:0.6})); bl.scale.x = 1.5; at(bl, s * 0.28, -0.2, 0.4); bl.rotation.y = s * 0.6; head.add(bl); }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), new THREE.MeshBasicMaterial({color:0x8a2b45})); mouth.rotation.z = Math.PI; at(mouth, 0, -0.22, 0.47); head.add(mouth);
+  const tag = sprite(info[0], '#ffffff', 0.34); at(tag, 0, 2.3, 0); g.add(tag);
+  g.userData = {info, head, eyes, tag, arms, feet, doc, mouth, ph: Math.random() * 10, jump: 0, mode: 'seat', face: 0, step: 0, sit: 0, status: ''};
+  g.traverse(o => { if (o.isMesh) pickables.push(o); });
+  return g;
+}
+function desk(zc) {
+  const d = new THREE.Group();
+  d.add(at(T(box(1.7, 0.08, 0.8), '#ffffff', 0.04), 0, 0.78, 0));
+  d.add(at(T(box(1.6, 0.7, 0.06), zc, 0.04), 0, 0.4, 0.36));
+  d.add(at(T(box(0.6, 0.03, 0.4), '#d9d4e4', 0.06), 0, 0.835, 0.02));
+  const lid = T(box(0.6, 0.4, 0.03), '#d9d4e4', 0.06); at(lid, 0, 1.03, -0.17); lid.rotation.x = 0.25; d.add(lid);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.32), new THREE.MeshBasicMaterial({color:new THREE.Color(zc).lerp(new THREE.Color('#ffffff'), 0.5)})); scr.rotation.y = Math.PI; at(scr, 0, 0, -0.02); lid.add(scr);
+  const logo = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), new THREE.MeshBasicMaterial({color:0xffffff})); at(logo, 0, 0, 0.02); lid.add(logo);
+  d.add(at(T(new THREE.CylinderGeometry(0.07, 0.06, 0.14, 12), '#ffffff', 0.08), 0.6, 0.89, 0.1));
+  d.userData.scr = scr;
+  return d;
+}
+
+const zoneBtns = document.getElementById('zones');
+for (const [key, z] of Object.entries(ZONES)) {
+  const y0 = z.stage ? STAGE_H : 0;
+  const rug = T(box(z.w - 0.4, 0.05, z.d - 0.4), new THREE.Color(z.c).lerp(new THREE.Color('#ffffff'), 0.55).getStyle(), 0.01);
+  at(rug, z.x, y0 + 0.03, z.z); room.add(rug);
+  const list = AGENTS.filter(a => a[1] === key);
+  const cols = z.cols || list.length, rows = Math.ceil(list.length / cols);
+  list.forEach((a, i) => {
+    const r = Math.floor(i / cols), cIdx = i % cols, n = Math.min(cols, list.length);
+    const sp = Math.min(3, (z.w - 1) / cols);
+    const x = z.x + (cIdx - (n - 1) / 2) * sp;
+    const zz = z.z + z.d / 2 - 2.3 - r * 2.8;
+    const ry = y0 + r * 0.45;
+    if (r > 0) { const st = T(box(z.w - 1, 0.45 * r, 2.4), '#e9e2f5', 0.01); at(st, z.x, y0 + 0.225 * r, zz + 0.2); if (cIdx === 0) room.add(st); }
+    const ch = chibi(a, HAIR[hairI % HAIR.length], EYES[hairI % EYES.length], z.c, hairI % 4); hairI++;
+    at(ch, x, ry, zz); Object.assign(ch.userData, {base: ry, gy: ry, seat: new THREE.Vector3(x, ry, zz), row: r, zk: key, sit: 1, status: 'Đang làm việc tại bàn'}); room.add(ch);
+    room.add(at(chair(z.c), x, ry, zz));
+    const d = desk(z.c); at(d, x, ry, zz + 0.75); room.add(d); ch.userData.desk = d;
+    agents.push(ch);
+  });
+  const sign = sprite(z.name, z.c, z.stage ? 0.75 : 0.62);
+  at(sign, z.x, z.stage ? y0 + 3.1 : 0.55, z.stage ? z.z - z.d / 2 + 0.6 : z.z + z.d / 2 + 0.2); room.add(sign);
+  z.focus = [z.x, y0 + 1, z.z];
+  zoneBtns.insertAdjacentHTML('beforeend', `<button data-z="${key}"><i style="background:${z.c}"></i>${z.name}</button>`);
+}
+// props
+{ for (const k of ['pm', 'ba']) { const z = ZONES[k]; const wb = T(box(3, 1.6, 0.1), '#ffffff', 0.03); at(wb, z.x, STAGE_H + 2.1, -11.7); room.add(wb);
+    ['#ff8fab', '#ffd36b', '#8fe3a6', '#6ec6ff', '#ffa36c', '#b39dff'].forEach((c, i) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), new THREE.MeshBasicMaterial({color:c})); at(n, z.x - 1 + (i % 3) * 0.7, STAGE_H + 2.35 - Math.floor(i / 3) * 0.55, -11.64); n.rotation.z = (i - 2.5) * 0.06; room.add(n); });
+    for (const s of [-1, 1]) room.add(at(T(box(0.08, 1.3, 0.08), '#c9c2d6', 0.05), z.x + s * 1.3, STAGE_H + 0.65, -11.7)); }
+  const tr = ZONES.tr; const sh = T(box(3.6, 2.2, 0.6), '#d9a172', 0.02); at(sh, tr.x, STAGE_H + 1.1, -11.9); room.add(sh);
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) room.add(at(T(box(0.3, 0.5, 0.4), HAIR[(k + r) % HAIR.length], 0.04), tr.x - 1.5 + k * 0.37, STAGE_H + 0.42 + r * 0.66, -11.75));
+  const ct = ZONES.ct; const ring = T(new THREE.TorusGeometry(0.5, 0.07, 10, 32), '#ffffff', 0.08, 0xffffff); at(ring, ct.x + 5, STAGE_H + 2, -10.8); room.add(ring);
+  for (const a of [-0.3, 0.3, 0]) { const leg = T(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), '#2a1d33', 0); at(leg, ct.x + 5 + Math.sin(a) * 0.3, STAGE_H + 0.75, -10.8 + (a === 0 ? -0.3 : 0.1)); leg.rotation.z = a * 0.4; room.add(leg); }
+  const cam = T(box(0.5, 0.35, 0.35), '#2a1d33', 0.05); at(cam, ct.x - 5, STAGE_H + 1.6, -10.8); room.add(cam); room.add(at(T(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12), '#555', 0.05), ct.x - 5, STAGE_H + 1.6, -10.5).rotateX(Math.PI / 2));
+  room.add(at(T(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), '#2a1d33', 0), ct.x - 5, STAGE_H + 0.7, -10.8));
+  for (let k = 0; k < 2; k++) { const rk = T(box(0.9, 2.3, 0.9), '#3c3350', 0.02); at(rk, -19.2, 1.15, -0.8 + k * 1.1); room.add(rk);
+    for (let l = 0; l < 6; l++) { const led = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.06), new THREE.MeshBasicMaterial({color: l % 2 ? 0x6ef0ff : 0xff86d6})); at(led, -18.74, 0.4 + l * 0.33, -0.8 + k * 1.1); led.rotation.y = Math.PI / 2; room.add(led); } }
+}
+
+// orchestrator
+const dais = T(new THREE.CylinderGeometry(1.6, 1.8, 0.35, 40), '#ffffff', 0.02); at(dais, 0, 0.175, 10.3); room.add(dais);
+const halo = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.05, 8, 60), new THREE.MeshBasicMaterial({color:0xff5c9a})); halo.rotation.x = Math.PI / 2; at(halo, 0, 0.37, 10.3); room.add(halo);
+const orch = chibi(ORCH, '#f6d36b', '#ff5c9a', '#ff5c9a', 1); at(orch, 0, 0.35, 10.3); orch.userData.base = orch.userData.gy = 0.35; orch.userData.status = 'Đang điều phối văn phòng'; room.add(orch); agents.push(orch);
+const orSign = sprite('Điều phối viên', '#ffe27a', 0.5); at(orSign, 0, 0.55, 12.2); room.add(orSign);
+
+// ---------- meeting room ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ROOM = {cx:-13.2, cz:10.9};
+const MEET_X = [-16.4, -14.6, -12.8, -11.0], MEET_Z = 9.55;
+function chair(zc) {
+  const c = new THREE.Group();
+  c.add(at(T(box(0.62, 0.08, 0.55), zc, 0.06), 0, 0.32, 0));
+  c.add(at(T(box(0.62, 0.6, 0.08), '#5b4a6b', 0.05), 0, 0.66, -0.36));
+  c.add(at(T(new THREE.CylinderGeometry(0.05, 0.05, 0.28, 8), '#5b4a6b', 0), 0, 0.14, 0));
+  c.add(at(T(new THREE.CylinderGeometry(0.28, 0.28, 0.04, 16), '#5b4a6b', 0.05), 0, 0.02, 0));
+  return c;
+}
+{
+  room.add(at(T(box(10.8, 0.05, 4.6), '#fff1b8', 0.01), ROOM.cx, 0.03, 10.62));
+  const glass = new THREE.MeshBasicMaterial({color:0xbfe9ff, transparent:true, opacity:0.3, depthWrite:false});
+  const wall = (x, z, w, d) => { room.add(at(new THREE.Mesh(box(w, 0.9, d), glass), x, 0.45, z)); room.add(at(T(box(w + 0.04, 0.08, d + 0.04), '#ffffff', 0.08), x, 0.92, z)); };
+  wall(-13.85, 8.25, 9.3, 0.08); wall(-18.5, 10.62, 0.08, 4.75); wall(-7.5, 10.62, 0.08, 4.75); wall(-13, 13, 11, 0.08);
+  const top = T(new THREE.CylinderGeometry(1, 1, 0.1, 40), '#ffffff', 0.03); top.scale.set(3.1, 1, 1); at(top, -13.7, 0.78, 10.95); room.add(top);
+  room.add(at(T(new THREE.CylinderGeometry(0.25, 0.4, 0.75, 16), '#c9c2d6', 0.04), -13.7, 0.375, 10.95));
+  [-15.8, -13.7, -11.6].forEach((x, i) => room.add(at(T(box(0.45, 0.03, 0.32), ['#ff8fab', '#6ec6ff', '#b39dff'][i], 0.08), x, 0.845, 10.35)));
+  MEET_X.forEach(x => room.add(at(chair('#ffd36b'), x, 0, MEET_Z)));
+  plant(-17.8, 0, 12.4, 0.8);
+  room.add(at(sprite('Phòng họp chung', '#fff1b8', 0.55), ROOM.cx, 0.5, 13.35));
+}
+
+// ---------- movement, timers, conversations ----------
+const NODE = {F: V(-6.5, 0, 7.7), M: V(-6.5, 0, -3.2), S: V(0, 0, -3.2), U: V(0, STAGE_H, -4.15), T: V(0, STAGE_H, -4.7), D1: V(-8.35, 0, 7.7), D2: V(-8.35, 0, 8.85)};
+const SIDE = 1.2, WALK_SPEED = 2.6, IDLE = 'Đang làm việc tại bàn';
+const byId = Object.fromEntries(agents.map(a => [a.userData.info[0], a]));
+const ringMat = new THREE.MeshBasicMaterial({color:0xff5c9a, transparent:true, opacity:0.85});
+agents.forEach(a => { if (!a.userData.seat) return; const r = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 8, 36), ringMat); r.rotation.x = Math.PI / 2; r.visible = false; scene.add(r); a.userData.ring = r; });
+const isStage = a => !!ZONES[a.userData.zk].stage;
+const zc = a => ZONES[a.userData.info[1]]?.c || '#ffe27a';
+function exitRoute(a) {
+  const u = a.userData, s = u.seat, px = s.x + SIDE, r = [s.clone(), V(px, s.y, s.z)];
+  if (isStage(a)) r.push(V(px, STAGE_H, -4.7), NODE.T.clone(), NODE.U.clone(), NODE.S.clone());
+  else { if (u.row > 0) r.push(V(px, s.y, s.z + 1.3), V(px, 0, s.z + 1.55)); r.push(V(px, 0, 7.7), NODE.F.clone()); }
+  return r;
+}
+function route(a, b) {
+  const ua = a.userData, ub = b.userData;
+  if (ua.zk === ub.zk && ua.row === ub.row) {
+    const lane = ua.seat.z + (ua.row ? 1.3 : 1.6), y = ua.seat.y;
+    return [ua.seat.clone(), V(ua.seat.x + SIDE, y, ua.seat.z), V(ua.seat.x + SIDE, y, lane), V(ub.seat.x + SIDE, y, lane), V(ub.seat.x + SIDE, y, ub.seat.z)];
+  }
+  const mid = isStage(a) !== isStage(b) ? [NODE.M.clone()] : [];
+  return [...exitRoute(a), ...mid, ...exitRoute(b).reverse().slice(0, -1)];
+}
+function meetRoute(a, k) {
+  const r = exitRoute(a);
+  if (isStage(a)) r.push(NODE.M.clone(), NODE.F.clone()); else r.pop();
+  r.push(NODE.D1.clone(), NODE.D2.clone(), V(MEET_X[k], 0, 8.85), V(MEET_X[k], 0, MEET_Z));
+  return r;
+}
+
+let simT = 0, paused = false, focus = null;
+const timers = [], waiters = [];
+const wait = s => new Promise(res => timers.push({at: simT + s, res}));
+const acquire = list => new Promise(res => waiters.push({list, res}));
+const walk = (a, path) => new Promise(res => Object.assign(a.userData, {mode: 'walk', path, seg: 0, dist: 0, walkRes: res}));
+function seatDown(a) { const u = a.userData; Object.assign(u, {mode: 'seat', face: 0, gy: u.seat.y, status: IDLE}); a.position.x = u.seat.x; a.position.z = u.seat.z; }
+function advance(a, dt) {
+  const u = a.userData; let d = dt * WALK_SPEED;
+  while (u.seg < u.path.length - 1) {
+    const L = u.path[u.seg].distanceTo(u.path[u.seg + 1]), rem = L - u.dist;
+    if (d < rem) { u.dist += d; break; }
+    d -= rem; u.seg++; u.dist = 0;
+  }
+  if (u.seg >= u.path.length - 1) { const e = u.path.at(-1); a.position.x = e.x; a.position.z = e.z; u.gy = e.y; return true; }
+  const A = u.path[u.seg], B = u.path[u.seg + 1], L = A.distanceTo(B), p = V(0, 0, 0).lerpVectors(A, B, L ? u.dist / L : 1);
+  a.position.x = p.x; a.position.z = p.z; u.gy = p.y;
+  if (Math.hypot(B.x - A.x, B.z - A.z) > 0.01) u.face = Math.atan2(B.x - A.x, B.z - A.z);
+  return false;
+}
+const bubLayer = document.getElementById('bub');
+const dur = s => Math.min(7, 1.8 + s.length * 0.055);
+function say(a, text, d = dur(text)) {
+  const u = a.userData; if (u.bubble) u.bubble.el.remove();
+  const el = document.createElement('div'); el.className = 'bub'; el.style.borderLeftColor = zc(a);
+  const b = document.createElement('b'); b.textContent = u.info[0];
+  const sp = document.createElement('span'); sp.textContent = text;
+  el.append(b, sp); bubLayer.append(el);
+  u.bubble = {el, until: simT + d};
+}
+const logL = document.getElementById('logL'), taskNow = document.getElementById('taskNow'), pipL = document.getElementById('pipL');
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function log(from, to, text, kind) {
+  const li = document.createElement('li'); li.className = kind || '';
+  const head = document.createElement('div'); head.className = 'who';
+  if (from) { const dot = document.createElement('i'); dot.style.background = zc(from); head.append(dot); }
+  head.append(document.createTextNode(from ? from.userData.info[0] + (to ? ' → ' + to.userData.info[0] : '') : 'Hệ thống'));
+  const tm = document.createElement('time'); tm.textContent = fmt(simT); head.append(tm);
+  const p = document.createElement('div'); p.textContent = text;
+  li.append(head, p);
+  if (from) { li.tabIndex = 0; li.onclick = () => { selectAgent(from); lookAt(from); }; }
+  const stick = logL.scrollHeight - logL.scrollTop - logL.clientHeight < 60;
+  logL.append(li); while (logL.children.length > 80) logL.firstChild.remove();
+  if (stick) logL.scrollTop = logL.scrollHeight;
+}
+async function handoff(f, t, lines, main) {
+  const a = byId[f], b = byId[t], ua = a.userData, ub = b.userData;
+  await acquire([a, b]);
+  ua.status = `Đang mang tài liệu cho ${t}`; ub.status = `Đang chờ ${f}`; ua.doc.visible = true;
+  if (main) focus = {obj: a};
+  const path = route(a, b); await walk(a, path);
+  ua.face = Math.atan2(b.position.x - a.position.x, b.position.z - a.position.z); ub.face = ua.face + Math.PI;
+  ua.status = `Đang trao đổi với ${t}`; ub.status = `Đang trao đổi với ${f}`;
+  if (main) focus = {mid: [a, b]};
+  for (let i = 0; i < lines.length; i++) {
+    const [sp, ls] = i % 2 ? [b, a] : [a, b], d = dur(lines[i]);
+    say(sp, lines[i], d); log(sp, ls, lines[i], main ? 'task' : '');
+    if (i === 1) { ua.doc.visible = false; ub.jump = 1; }
+    await wait(d + 0.3);
+  }
+  ua.doc.visible = false;
+  Object.assign(ub, {mode: 'seat', face: 0, status: IDLE});
+  ua.status = 'Đang quay về chỗ';
+  walk(a, path.slice().reverse()).then(() => seatDown(a));
+}
+async function meeting(ids, title, lines) {
+  const as = ids.map(id => byId[id]);
+  await acquire(as);
+  log(null, null, `Họp tại phòng họp chung: ${title}`, 'sys');
+  focus = {pos: V(ROOM.cx, 0, ROOM.cz + 1.8)};
+  const paths = as.map((a, k) => meetRoute(a, k));
+  as.forEach(a => a.userData.status = `Đang tới phòng họp: ${title}`);
+  await Promise.all(as.map((a, k) => walk(a, paths[k]).then(() => Object.assign(a.userData, {mode: 'meet', face: 0, gy: 0, status: `Đang họp: ${title}`}))));
+  for (const [id, text] of lines) { const d = dur(text); say(byId[id], text, d); log(byId[id], null, text, 'task'); await wait(d + 0.3); }
+  as.forEach((a, k) => { a.userData.status = 'Đang quay về chỗ'; walk(a, paths[k].slice().reverse()).then(() => seatDown(a)); });
+}
+// petals
+const PN = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(PN * 3), pv = [];
+for (let i = 0; i < PN; i++) { pp.set([(Math.random() - .5) * 44, Math.random() * 14, (Math.random() - .5) * 28], i * 3); pv.push(0.4 + Math.random() * 0.6); }
+pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const pcv = document.createElement('canvas'); pcv.width = pcv.height = 64; { const g = pcv.getContext('2d'); g.fillStyle = '#ffb7d0'; g.beginPath(); g.ellipse(32, 32, 26, 15, 0.6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.globalAlpha = .5; g.beginPath(); g.ellipse(26, 28, 9, 4, 0.6, 0, 7); g.fill(); }
+const ptex = new THREE.CanvasTexture(pcv); ptex.colorSpace = THREE.SRGBColorSpace;
+const petals = new THREE.Points(pg, new THREE.PointsMaterial({size:0.32, map:ptex, transparent:true, depthWrite:false}));
+scene.add(petals);
+
+// dispatch orb
+const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshBasicMaterial({color:0xffe27a}));
+const orbGlow = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({color:0xffb3d4, transparent:true, opacity:0.45}));
+orb.add(orbGlow); scene.add(orb);
+orb.visible = false;
+let orbTrip = null;
+const orbTo = a => new Promise(res => { orb.visible = true; orbTrip = {t0: simT, a: V(0, 2.1, 10.3), to: a, res}; });
+
+// selection ring
+const sel = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 40), new THREE.MeshBasicMaterial({color:0xff5c9a})); sel.rotation.x = Math.PI / 2; sel.visible = false; scene.add(sel);
+
+// ---------- tasks ----------
+const h = (f, t, ...lines) => ({f, t, lines});
+const TASKS = [
+  {name:'Khởi động dự án mới', zone:'pm', steps:[
+    {meet:['pm','ba','dev-manager','qa-manager'], title:'Kickoff dự án', lines:[
+      ['pm','Chào cả nhà! Khách hàng muốn làm ứng dụng đặt lịch khám, ra mắt trong 6 tuần.'],
+      ['ba','Tuần này mình sẽ phỏng vấn khách hàng, rồi viết PRD cùng user story.'],
+      ['dev-manager','Dev đề xuất kiến trúc web + API, có PRD là mình ước lượng ngay.'],
+      ['qa-manager','QA sẽ lên test strategy, ưu tiên luồng đặt lịch và nhắc lịch.'],
+      ['pm','Rủi ro lớn nhất là thời gian. Chốt mốc: PRD xong trong 3 ngày nhé!']]},
+    h('pm','ba','Mình gửi bạn brief và biên bản họp với khách hàng nhé.','Cảm ơn! Phạm vi có gồm thanh toán online không?','Có, nhưng để giai đoạn 2. Giai đoạn 1 chỉ làm đặt lịch thôi.','Rõ rồi, mình bắt tay viết PRD liền!')]},
+  {name:'Phát triển tính năng đăng nhập', zone:'dev', steps:[
+    h('ba','dev-lead','User story US-001 đăng nhập bằng số điện thoại đã sẵn sàng.','Có yêu cầu gì về bảo mật mã OTP không bạn?','OTP hết hạn sau 2 phút, nhập sai 5 lần thì khóa 15 phút.','Ok, mình viết tech design và chia task ngay.'),
+    h('dev-lead','dev-member','Bạn nhận task T-001: API gửi và xác thực OTP nhé.','Ok, hạn chót là khi nào vậy?','Thứ Năm này, nhớ viết unit test đầy đủ nha.','Mình làm liền đây!'),
+    h('dev-member','dev-lead','Mình mở pull request rồi, nhờ bạn review giúp.','Code gọn đấy, nhưng còn thiếu test cho trường hợp OTP hết hạn.','À đúng rồi, mình bổ sung ngay.','Tốt, sửa xong là mình duyệt!'),
+    h('dev-member','qa-manual-tester','Build có tính năng đăng nhập OTP đã lên môi trường test rồi.','Tuyệt! Có sẵn tài khoản test chưa?','Có, mình để trong file seed của dự án.','Ok, mình chạy bộ test case ngay đây.')]},
+  {name:'Viết và duyệt test case', zone:'qa', steps:[
+    h('ba','qa-lead','Acceptance criteria cho US-001 đây, có 6 tiêu chí.','Tiêu chí số 4 về khóa tài khoản hơi mơ hồ.','Nhập sai OTP 5 lần liên tiếp thì khóa 15 phút nhé.','Rõ rồi, mình phân công viết test case.'),
+    h('qa-lead','qa-test-designer','Bạn viết test case cho US-001 nhé, nhớ có các ca biên.','Có cần test trên cả điện thoại không?','Có, ưu tiên Chrome và Safari trên điện thoại.','Ok, chiều nay mình gửi bản nháp.'),
+    h('qa-test-designer','qa-lead','Mình viết xong 18 test case, gồm cả các ca âm.','TC-007 còn thiếu bước kiểm tra thông báo lỗi.','Mình bổ sung rồi, bạn xem lại giúp nhé.','Đạt vòng 1, chuyển lên QA Manager!'),
+    h('qa-lead','qa-manager','Bộ test case US-001 đã qua review vòng 1.','Độ bao phủ acceptance criteria thế nào?','Đủ 6 trên 6 tiêu chí, truy vết đầy đủ.','Tốt lắm, mình duyệt vòng 2!')]},
+  {name:'Sửa bug BUG-012', zone:'qa', steps:[
+    h('qa-manual-tester','dev-lead','Có bug: nhập sai OTP 5 lần mà vẫn không bị khóa.','Bạn đã ghi lại các bước tái hiện chưa?','Rồi, BUG-012 có ảnh chụp và log đầy đủ.','Cảm ơn nhé, mình xem ngay!'),
+    h('dev-lead','dev-member','BUG-012: bộ đếm sai OTP bị đặt lại mỗi lần gửi lại mã.','À, mình hiểu lỗi rồi, khoảng 1 tiếng là sửa xong.','Thêm unit test để lỗi này không quay lại nhé.','Chắc chắn rồi!'),
+    h('dev-member','qa-manual-tester','Mình sửa xong BUG-012 và đã deploy lên môi trường test.','Để mình verify lại theo đúng các bước cũ nhé.','Ok, có gì bạn báo mình.','Đã kiểm tra: khóa đúng 15 phút. Passed!')]},
+  {name:'Kiểm thử bảo mật', zone:'qa', steps:[
+    h('qa-manager','qa-security','Bản mới sắp phát hành, bạn quét bảo mật giúp nhé.','Ok, mình chạy SAST và quét dependency trước.','Nhớ đối chiếu với OWASP Top 10 nha.','Có kết quả mình báo ngay!'),
+    h('qa-security','qa-pentest','Endpoint /api/booking có vẻ không kiểm tra quyền sở hữu.','Để mình thử xem lịch hẹn của tài khoản khác.','Chỉ thử trong phạm vi đã được ủy quyền thôi nhé.','Đương nhiên, mình đã đọc kỹ scope rồi.'),
+    h('qa-pentest','dev-lead','Xác nhận lỗi IDOR: xem được lịch hẹn của người khác.','Nghiêm trọng đấy! Mức độ ảnh hưởng thế nào?','Lộ tên và số điện thoại người dùng, mức High.','Mình ưu tiên vá ngay trong hôm nay.')]},
+  {name:'Tạo khóa học Playwright', zone:'tr', steps:[
+    h('qa-automation','training-manager','Team QA cần học Playwright để tăng tỷ lệ automation.','Mọi người đang ở trình độ nào?','Đa số mới biết Selenium cơ bản.','Ok, mình lên đề cương 4 buổi.'),
+    h('training-manager','training-instructor','Đề cương Playwright đây, bạn soạn bài giảng và lab nhé.','Lab dùng ứng dụng demo chạy local được không?','Được, nhớ thêm quiz cuối mỗi buổi.','Tuần sau mình gửi bản đầu tiên.'),
+    h('training-instructor','qa-automation','Nhờ bạn review bài lab với vai trò chuyên gia nhé.','Lab 3 nên thêm phần xử lý test chập chờn.','Ý hay đó, mình bổ sung liền.','Còn lại nội dung rất chuẩn!'),
+    h('training-instructor','training-manager','Khóa học hoàn chỉnh rồi, đã có chuyên gia review.','Tỷ lệ thực hành là bao nhiêu?','Khoảng 60%, đúng như yêu cầu.','Tuyệt, mình phê duyệt khóa học!')]},
+  {name:'Load test API', zone:'qa', steps:[
+    h('qa-lead','qa-performance','Bạn chạy load test với 1.000 người dùng đồng thời nhé.','Mục tiêu SLA là bao nhiêu?','p95 dưới 500 mili giây cho API đặt lịch.','Ok, mình viết kịch bản k6 ngay.'),
+    h('qa-performance','dev-manager','API đặt lịch có p95 lên tới 1,8 giây khi tải cao.','Điểm nghẽn nằm ở đâu vậy?','Truy vấn lịch trống quét toàn bảng, thiếu index.','Mình thêm index và cache, xong bạn test lại nhé.')]},
+  {name:'Làm video giới thiệu', zone:'ct', steps:[
+    h('pm','content-creator','Mình cần video 60 giây giới thiệu ứng dụng đặt lịch.','Khán giả chính là ai vậy?','Người đi làm bận rộn, từ 25 đến 40 tuổi.','Ok, mình lên 3 ý tưởng để bạn chọn.'),
+    h('content-creator','content-reviewer','Kịch bản "Đặt lịch trong 30 giây" đây, nhờ bạn duyệt.','Câu "nhanh nhất Việt Nam" cần có số liệu chứng minh.','Vậy mình đổi thành "chỉ với 3 bước" nhé.','Như vậy là ổn, duyệt kịch bản!'),
+    h('content-reviewer','ai-video-producer','Kịch bản đã duyệt, bạn sản xuất video nhé.','Mình làm storyboard 8 cảnh trước.','Nhớ gắn nhãn nội dung tạo bằng AI nha.','Đã ghi nhớ!'),
+    h('ai-video-producer','content-reviewer','Video xong rồi, có phụ đề tiếng Việt đầy đủ.','Nhạc nền đã có bản quyền chưa?','Mình dùng thư viện nhạc miễn phí bản quyền.','Hoàn hảo, duyệt phát hành!')]},
+  {name:'Cải tiến agent AI', zone:'ai', steps:[
+    h('qa-manager','ai-manager','Agent viết test case đang hay bỏ sót các ca biên.','Mình mở yêu cầu AIC-001, giao bạn Developer nhé.','Đo chất lượng trước và sau khi sửa nha.','Chắc chắn, QA AI sẽ chạy bộ đánh giá.'),
+    h('ai-manager','ai-developer','AIC-001: thêm checklist ca biên vào agent viết test case.','Mình soạn bản đề xuất, chưa đụng file thật.','Nhớ liệt kê đủ file liên quan nhé.','Ok, xong mình chuyển QA AI review.'),
+    h('ai-developer','ai-qa','Bản đề xuất AIC-001 xong rồi, nhờ bạn review.','Mình chạy golden set trước và sau khi sửa.','Kết quả sao rồi?','Phủ ca biên tăng từ 60% lên 95%. Approved!'),
+    h('ai-developer','qa-test-designer','AIC-001 đã triển khai, bạn thử agent mới nhé.','Thử rồi, giờ nó tự sinh đủ ca biên và ca âm!','Có gì chưa ổn cứ báo phòng AI.','Cảm ơn cả phòng AI nhiều!')]},
+  {name:'Nghiên cứu AI mới', zone:'ai', steps:[
+    h('ai-researcher','ai-manager','Claude Code vừa có tính năng mới cho skill, mình đã ghi AIR-001.','Có hợp với văn phòng mình không?','Giúp quy trình review chạy nhanh hơn, rủi ro thấp.','Hay đó, mình trình chủ văn phòng rồi mở AIC.'),
+    h('ai-manager','ai-developer','Chủ văn phòng đồng ý áp dụng AIR-001, bạn làm nhé.','Mình thử trên một ví dụ thật trước.','Xong nhớ đưa QA AI review.','Đã rõ!')]},
+  {name:'Họp Go/No-Go', zone:'pm', steps:[
+    {meet:['pm','qa-manager','dev-manager','ba'], title:'Go/No-Go', lines:[
+      ['pm','Họp Go/No-Go cho bản 1.0. Mời mọi người báo cáo.'],
+      ['qa-manager','Pass 98% test case, không còn bug mức nghiêm trọng hay cao.'],
+      ['dev-manager','Lỗi IDOR đã vá, hệ thống chịu tải tốt sau khi thêm cache.'],
+      ['ba','Tất cả acceptance criteria của giai đoạn 1 đều đạt.'],
+      ['pm','Cảm ơn cả đội! Quyết định: GO, phát hành sáng mai.']]}]},
+];
+const FLOWS = [
+  h('qa-automation','qa-lead','Pipeline CI tối qua chạy xanh hết rồi nhé.','Giỏi quá! Có test nào chập chờn không?','Có một test, mình đã đánh dấu để sửa.'),
+  h('training-manager','dev-member','Tuần sau có khóa Playwright, bạn tham gia không?','Có chứ, mình đang muốn học thêm!'),
+  h('dev-member','dev-lead','Cho mình hỏi chút về cách đặt tên API nha?','Theo chuẩn REST, dùng danh từ số nhiều nhé.','Hiểu rồi, cảm ơn bạn!'),
+  h('content-creator','ba','Tính năng nào khách hàng thích nhất vậy?','Nhắc lịch tự động, ai dùng thử cũng khen!','Mình đưa vào bài đăng liền.'),
+  h('qa-test-designer','ba','Tiêu chí "phản hồi nhanh" cụ thể là bao lâu?','Dưới 2 giây cho mỗi thao tác nhé.','Rõ rồi, mình ghi vào test case.'),
+  h('dev-manager','dev-lead','Tiến độ sprint này sao rồi?','Xong 70%, đúng kế hoạch.','Tốt, có gì vướng cứ báo mình.'),
+  h('qa-pentest','qa-security','Báo cáo pentest tuần này mình gửi rồi nhé.','Cảm ơn, mình tổng hợp vào báo cáo chung.'),
+  h('ai-video-producer','content-creator','Bạn thích tông màu pastel hay tươi sáng?','Pastel nhé, hợp với thương hiệu hơn.'),
+];
+let taskMembers = new Set();
+
+// task board (front right) + marker
+const bcv = document.createElement('canvas'); bcv.width = 1024; bcv.height = 560;
+const btex = new THREE.CanvasTexture(bcv); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 4;
+{
+  room.add(at(T(box(5.8, 3.2, 0.14), '#2a1d33', 0.02), 12.5, 1.85, 11.5));
+  room.add(at(new THREE.Mesh(new THREE.PlaneGeometry(5.5, 3.0), new THREE.MeshBasicMaterial({map:btex})), 12.5, 1.85, 11.58));
+  for (const s of [-1, 1]) room.add(at(T(box(0.12, 0.4, 0.12), '#2a1d33', 0.05), 12.5 + s * 2.4, 0.2, 11.5));
+}
+function drawBoard(task, idx) {
+  const g = bcv.getContext('2d'), W = 1024, F = 'Nunito, sans-serif';
+  g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, 560);
+  g.fillStyle = '#ff5c9a'; g.fillRect(0, 0, W, 86);
+  g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `900 46px ${F}`; g.fillText('Bảng tác vụ', 36, 45);
+  if (!task) { g.fillStyle = '#6d5a78'; g.font = `800 44px ${F}`; g.fillText('Đang chờ tác vụ mới…', 36, 200); btex.needsUpdate = true; return; }
+  const z = ZONES[task.zone], n = task.steps.length;
+  g.fillStyle = '#2a1d33'; g.font = `900 56px ${F}`; g.fillText(task.name, 36, 148, W - 72);
+  g.font = `800 34px ${F}`; const tag = `Phòng ${z.name}`, tw = g.measureText(tag).width + 40;
+  g.fillStyle = z.c; g.beginPath(); g.roundRect(36, 188, tw, 52, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#2a1d33'; g.stroke();
+  g.fillStyle = '#2a1d33'; g.fillText(tag, 56, 215);
+  g.fillStyle = '#6d5a78'; g.fillText(idx >= n ? 'Hoàn thành!' : `Bước ${idx + 1}/${n}`, 56 + tw, 215);
+  task.steps.forEach((s, i) => {
+    const y = 290 + i * 56, done = i < idx, cur = i === idx;
+    g.fillStyle = done ? '#21a06b' : cur ? '#ff5c9a' : '#c9c2d6';
+    g.beginPath(); g.arc(56, y, 16, 0, 7); g.fill();
+    g.fillStyle = done ? '#8a8095' : '#2a1d33'; g.font = `${cur ? 900 : 700} 34px ${F}`;
+    g.fillText(s.meet ? `Họp: ${s.title} (${s.meet.length} người)` : `${s.f} → ${s.t}`, 92, y, W - 130);
+  });
+  btex.needsUpdate = true;
+}
+drawBoard(null);
+const mark = sprite('Tác vụ mới!', '#fff6a8', 0.6); mark.visible = false; scene.add(mark);
+
+async function runTasks() {
+  await wait(2.5);
+  for (let i = 0; ; i++) {
+    const task = TASKS[i % TASKS.length], z = ZONES[task.zone];
+    taskMembers = new Set(task.steps.flatMap(s => s.meet || [s.f, s.t]));
+    drawBoard(task, 0); taskNow.textContent = pipL.textContent = `${task.name} · phòng ${z.name}`;
+    log(orch, null, `Giao tác vụ "${task.name}" cho phòng ${z.name}`, 'sys');
+    say(orch, `Giao: ${task.name}`, 2.2); orch.userData.status = `Đang giao: ${task.name}`;
+    focus = {pos: V(...z.focus)}; mark.userData.y = z.focus[1] + 2.4; mark.position.set(z.focus[0], mark.userData.y, z.focus[2]); mark.visible = true;
+    const s0 = task.steps[0];
+    await orbTo(byId[s0.meet ? s0.meet[0] : s0.f]);
+    for (let s = 0; s < task.steps.length; s++) {
+      const st = task.steps[s]; drawBoard(task, s);
+      if (st.meet) await meeting(st.meet, st.title, st.lines); else await handoff(st.f, st.t, st.lines, true);
+      await wait(0.6);
+    }
+    drawBoard(task, task.steps.length); mark.visible = false;
+    log(null, null, `Hoàn thành: ${task.name}`, 'done'); taskNow.textContent = pipL.textContent = `Vừa xong: ${task.name}`;
+    orch.userData.status = 'Đang điều phối văn phòng'; say(orch, 'Tốt lắm mọi người!', 2); focus = {obj: orch};
+    taskMembers = new Set(); await wait(4);
+  }
+}
+async function ambient() {
+  for (;;) {
+    await wait(4 + Math.random() * 5);
+    const free = FLOWS.filter(({f, t}) => !taskMembers.has(f) && !taskMembers.has(t) && byId[f].userData.mode === 'seat' && byId[t].userData.mode === 'seat');
+    if (!free.length) continue;
+    const fl = free[Math.floor(Math.random() * free.length)];
+    await handoff(fl.f, fl.t, fl.lines, false);
+  }
+}
+// ---------- views ----------
+const VIEWS = { front:[[0, 10, 30], [0, 0.8, -0.5]], top:[[0, 40, 7], [0, 0, 0]], iso:[[27, 17, 25], [0, 1, 0]] };
+let goal = null, follow = false, tagsOn = true, pipOn = innerWidth > 600;
+function fly(pos, tgt) {
+  const k = Math.max(1, 1.5 / camera.aspect), t = new THREE.Vector3(...tgt), p = new THREE.Vector3(...pos);
+  goal = {p: t.clone().add(p.sub(t).multiplyScalar(k)), t};
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setOn(btn) { document.querySelectorAll('#views [data-v], #zones button').forEach(b => b.classList.toggle('on', b === btn)); }
+const followB = document.getElementById('follow');
+function setFollow(v) { follow = v; followB.classList.toggle('on', v); }
+document.getElementById('views').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return; setOn(b); setFollow(false); fly(...VIEWS[b.dataset.v]);
+});
+zoneBtns.insertAdjacentHTML('beforeend', '<button data-z="meet"><i style="background:#fff1b8"></i>Phòng họp</button>');
+zoneBtns.addEventListener('click', e => {
+  const b = e.target.closest('[data-z]'); if (!b) return; setOn(b); setFollow(false);
+  if (b.dataset.z === 'meet') return fly([ROOM.cx, 6, ROOM.cz + 11], [ROOM.cx, 0.8, ROOM.cz]);
+  const [x, y, z] = ZONES[b.dataset.z].focus, w = ZONES[b.dataset.z].w;
+  fly([x, y + 4 + w * 0.15, z + 7 + w * 0.45], [x, y, z]);
+});
+followB.onclick = () => { setFollow(!follow); if (follow) { goal = null; setOn(null); } else { setOn(document.querySelector('[data-v=front]')); fly(...VIEWS.front); } };
+const pipB = document.getElementById('pipB'), pipFrame = document.getElementById('pipFrame');
+const pipCam = new THREE.PerspectiveCamera(36, 1.6, 0.1, 200); pipCam.position.set(0, 8, 24);
+const pipTgt = V(0, 1, 10); let pip = {x: 0, y: 0, w: 0, h: 0};
+function layoutPip() {
+  const W = innerWidth, H = innerHeight, w = Math.round(Math.min(400, W * 0.36)), h = Math.round(w * 0.62);
+  pip = {x: W - w - 14, y: H - h - 48, w, h};
+  Object.assign(pipFrame.style, {left: pip.x + 'px', top: pip.y + 'px', width: w + 'px', height: h + 'px'});
+  pipCam.aspect = w / h; pipCam.updateProjectionMatrix();
+  document.documentElement.style.setProperty('--pipH', (pipOn ? h + 70 : 0) + 'px');
+}
+function setPip(v) { pipOn = v; pipB.classList.toggle('on', v); layoutPip(); }
+pipB.onclick = () => setPip(!pipOn);
+setPip(pipOn);
+const spinB = document.getElementById('spin');
+spinB.onclick = () => { controls.autoRotate = !controls.autoRotate; spinB.classList.toggle('on', controls.autoRotate); };
+controls.autoRotateSpeed = 0.8;
+const tagsB = document.getElementById('tags');
+tagsB.onclick = () => { tagsOn = !tagsOn; tagsB.classList.toggle('on', tagsOn); };
+const pauseB = document.getElementById('pause');
+pauseB.onclick = () => { paused = !paused; pauseB.textContent = paused ? 'Tiếp tục' : 'Tạm dừng'; pauseB.classList.toggle('on', paused); };
+controls.addEventListener('start', () => { goal = null; setFollow(false); });
+function collapsible(panel, btn, open, closed) {
+  const key = 'office3d-' + panel.id;
+  const set = m => { panel.classList.toggle('min', m); btn.textContent = m ? closed : open; btn.setAttribute('aria-expanded', String(!m)); try { localStorage.setItem(key, m ? '1' : ''); } catch (e) {} };
+  let m0 = false; try { m0 = localStorage.getItem(key) === '1'; } catch (e) {}
+  set(m0); btn.onclick = () => set(!panel.classList.contains('min'));
+}
+collapsible(document.getElementById('hud'), document.getElementById('hudT'), 'Ẩn', 'Hiện');
+collapsible(document.getElementById('log'), document.getElementById('logT'), 'Ẩn', 'Hiện');
+
+// picking
+const ray = new THREE.Raycaster(), mp = new THREE.Vector2();
+const card = document.getElementById('card'), cStat = document.getElementById('cStat');
+let selA = null;
+function pick(ev) {
+  const r = canvas.getBoundingClientRect(); mp.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mp, camera); const hit = ray.intersectObjects(pickables, false)[0];
+  let o = hit && hit.object; while (o && !o.userData.info) o = o.parent; return o;
+}
+function selectAgent(a) {
+  const [id, zk, title, desc] = a.userData.info, z = ZONES[zk];
+  document.getElementById('cTag').textContent = z ? 'Phòng ' + z.name : 'Trung tâm';
+  document.getElementById('cTag').style.background = z ? z.c : '#ffe27a';
+  document.getElementById('cName').textContent = title;
+  document.getElementById('cId').textContent = id;
+  document.getElementById('cDesc').textContent = desc;
+  card.classList.add('show'); a.userData.jump = 1; sel.visible = true; selA = a;
+}
+function lookAt(a) { setFollow(false); setOn(null); const p = a.position; fly([p.x, p.y + 5, p.z + 11], [p.x, p.y + 1, p.z]); }
+let down = null;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const a = pick(e); if (a) selectAgent(a);
+});
+canvas.addEventListener('pointermove', e => { canvas.style.cursor = pick(e) ? 'pointer' : 'grab'; });
+document.getElementById('close').onclick = () => { card.classList.remove('show'); sel.visible = false; selA = null; };
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); layoutPip();
+}
+addEventListener('resize', resize); resize();
+{ const [p, t] = VIEWS.front; fly(p, t); camera.position.copy(goal.p); controls.target.copy(goal.t); goal = null; }
+
+// ---------- loop ----------
+const WHITE = new THREE.Color('#ffffff');
+const clock = new THREE.Clock();
+document.getElementById('load').remove();
+runTasks(); ambient();
+renderer.setAnimationLoop(() => {
+  const rdt = Math.min(clock.getDelta(), 0.05), dt = paused ? 0 : rdt, t = clock.elapsedTime;
+  simT += dt;
+  for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= simT) { timers[i].res(); timers.splice(i, 1); }
+  for (let i = 0; i < waiters.length; i++) {
+    const w = waiters[i];
+    if (w.list.every(a => a.userData.mode === 'seat')) { w.list.forEach(a => a.userData.mode = 'busy'); w.res(); waiters.splice(i--, 1); }
+  }
+  if (goal) {
+    const s = reduce ? 1 : 1 - Math.pow(0.002, rdt);
+    camera.position.lerp(goal.p, s); controls.target.lerp(goal.t, s);
+    if (camera.position.distanceTo(goal.p) < 0.05) goal = null;
+  } else if (follow && focus) {
+    const fp = focus.obj ? focus.obj.position.clone() : focus.mid ? focus.mid[0].position.clone().lerp(focus.mid[1].position, 0.5) : focus.pos.clone();
+    const k = Math.max(1, 1.5 / camera.aspect), tg = fp.add(V(0, 0.9, -1.5)), ps = tg.clone().add(V(0, 7 * k, 15 * k));
+    const s = reduce ? 1 : 1 - Math.pow(0.12, rdt);
+    camera.position.lerp(ps, s); controls.target.lerp(tg, s);
+  }
+  controls.update();
+  const pipShown = pipOn && !follow;
+  pipFrame.style.display = pipShown ? 'block' : 'none';
+  if (pipShown) {
+    const fp = !focus ? orch.position.clone() : focus.obj ? focus.obj.position.clone() : focus.mid ? focus.mid[0].position.clone().lerp(focus.mid[1].position, 0.5) : focus.pos.clone();
+    const tg = fp.add(V(0, 0.9, -1)), s = reduce ? 1 : 1 - Math.pow(0.1, rdt);
+    pipTgt.lerp(tg, s); pipCam.position.lerp(tg.clone().add(V(0, 5, 10.5)), s); pipCam.lookAt(pipTgt);
+  }
+  for (const a of agents) {
+    const u = a.userData;
+    if (u.mode === 'walk' && advance(a, dt)) { u.mode = 'stand'; const r = u.walkRes; u.walkRes = null; r && r(); }
+    u.jump = Math.max(0, u.jump - dt * 1.6);
+    const hop = Math.sin(u.jump * Math.PI) * 0.5, moving = u.mode === 'walk';
+    const sitT = u.seat && (u.mode === 'seat' || u.mode === 'busy' || u.mode === 'meet') ? 1 : 0;
+    u.sit += (sitT - u.sit) * Math.min(1, dt * 8);
+    if (moving) u.step += dt * 10;
+    const sw = moving ? Math.sin(u.step) : 0;
+    u.feet.forEach((f, i) => { f.position.z = 0.04 + (i ? -sw : sw) * 0.16 + u.sit * 0.32; f.position.y = 0.08 - u.sit * 0.26; });
+    u.arms[0].rotation.x = -sw * 0.7 - u.sit * 0.6; u.arms[1].rotation.x = sw * 0.7 - u.sit * 0.6;
+    let dr = u.face - a.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.rotation.y += dr * Math.min(1, dt * 10);
+    a.position.y = u.gy + u.sit * 0.26 + (moving ? Math.abs(sw) * 0.07 : (reduce ? 0 : Math.sin(t * 2 + u.ph) * 0.02)) + hop;
+    if (!reduce && !paused) { u.head.rotation.y = Math.sin(t * 0.7 + u.ph) * 0.18; u.head.rotation.z = Math.sin(t * 0.5 + u.ph) * 0.05; }
+    const bl = ((t + u.ph) % 4.2) < 0.13 ? 0.12 : 1; u.eyes.forEach(e => e.scale.y = bl);
+    if (u.bubble && simT > u.bubble.until) { u.bubble.el.remove(); u.bubble = null; }
+    if (u.bubble) {
+      const v = V(a.position.x, a.position.y + 2.15, a.position.z).project(camera), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+      const inPip = pipShown && x > pip.x && x < pip.x + pip.w && y > pip.y && y < pip.y + pip.h + 40;
+      u.bubble.el.style.display = v.z > 1 || inPip ? 'none' : '';
+      u.bubble.el.style.transform = `translate(${x}px,${y}px) translate(-50%,calc(-100% - 10px))`;
+    }
+    if (u.ring) { const on = taskMembers.has(u.info[0]); u.ring.visible = on; if (on) { u.ring.position.set(a.position.x, u.gy + 0.06, a.position.z); u.ring.scale.setScalar(1 + Math.sin(t * 4) * 0.08); } }
+    u.mouth.scale.y = u.bubble && !paused ? 1 + Math.abs(Math.sin(t * 14)) * 2 : 1;
+    u.tag.visible = tagsOn && !u.bubble;
+    if (u.desk) { const m = u.desk.userData.scr.material; m.color.set(ZONES[u.info[1]].c).lerp(WHITE, 0.45 + 0.1 * Math.sin(t * 3 + u.ph) + u.jump * 0.5); }
+  }
+  halo.rotation.z = t * 0.6; halo.scale.setScalar(1 + Math.sin(t * 2) * 0.03);
+  if (!reduce && !paused) {
+    const pa = pg.attributes.position;
+    for (let i = 0; i < PN; i++) { let y = pa.getY(i) - dt * pv[i]; let x = pa.getX(i) + Math.sin(t + i) * dt * 0.4; if (y < 0) { y = 14; x = (Math.random() - .5) * 44; } pa.setXY(i, x, y); }
+    pa.needsUpdate = true;
+  }
+  if (orbTrip) {
+    const k = Math.min(1, (simT - orbTrip.t0) / 1.8), to = orbTrip.to.position.clone().add(V(0, 1.4, 0));
+    const mid = orbTrip.a.clone().lerp(to, 0.5); mid.y += 5;
+    const e = k * k * (3 - 2 * k);
+    orb.position.copy(orbTrip.a).multiplyScalar((1 - e) ** 2).add(mid.multiplyScalar(2 * (1 - e) * e)).add(to.multiplyScalar(e * e));
+    orbGlow.scale.setScalar(1 + Math.sin(t * 12) * 0.15);
+    if (k >= 1) { orbTrip.to.userData.jump = 1; orch.userData.jump = 0.5; orb.visible = false; const r = orbTrip.res; orbTrip = null; r(); }
+  }
+  if (mark.visible) mark.position.y = mark.userData.y + (reduce ? 0 : Math.abs(Math.sin(t * 3)) * 0.3);
+  if (selA) {
+    sel.position.set(selA.position.x, selA.userData.gy + 0.04, selA.position.z); sel.rotation.z = t;
+    const s = selA.userData.status || ''; if (cStat.textContent !== s) cStat.textContent = s;
+  }
+  renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(scene, camera);
+  if (pipShown) {
+    const y = innerHeight - pip.y - pip.h;
+    renderer.setScissorTest(true); renderer.setScissor(pip.x, y, pip.w, pip.h); renderer.setViewport(pip.x, y, pip.w, pip.h);
+    renderer.render(scene, pipCam); renderer.setScissorTest(false);
+  }
+});
+}
+</script>
+<script>setTimeout(()=>{const l=document.getElementById('load');if(l)l.textContent='Không tải được thư viện 3D. Hãy kiểm tra kết nối mạng.'},15000)</script>
+</body>
+</html>

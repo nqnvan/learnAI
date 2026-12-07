@@ -1,0 +1,43 @@
+{
+ "accepted_date": "2026-11-01",
+ "project": "project",
+ "spec_flags": {
+  "04-qa/automation/cart.spec.ts": []
+ },
+ "tc_expected": {
+  "TC-CART-001": "09d0e8ea45774a999089835f946c213290396dee533c924bc3e584b62947ea1c",
+  "TC-CART-002": "ef34e99957f9573012273901215efa4cbb792ec16a9d7134e52a5d75e629625d"
+ },
+ "tests": {
+  "04-qa/automation/cart.spec.ts::TC-CART-001": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(\"100.000 \u20ab\")",
+     "s": "page.getByLabel(\"T\u1ed5ng ti\u1ec1n\")"
+    },
+    {
+     "m": "await expect(_).toBeVisible()",
+     "s": "page.getByRole(\"status\")"
+    }
+   ],
+   "flags": [],
+   "line": 4,
+   "spec": "04-qa/automation/cart.spec.ts",
+   "tc": "TC-CART-001"
+  },
+  "04-qa/automation/cart.spec.ts::TC-CART-002": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(\"0 \u20ab\")",
+     "s": "page.getByLabel(\"T\u1ed5ng ti\u1ec1n\")"
+    }
+   ],
+   "flags": [],
+   "line": 13,
+   "spec": "04-qa/automation/cart.spec.ts",
+   "tc": "TC-CART-002"
+  }
+ },
+ "tool": "qa-guard",
+ "version": 2
+}

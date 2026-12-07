@@ -1,0 +1,9 @@
+<!doctype html><html lang="vi"><body>
+<label for="email">Email</label><input id="email">
+<label for="pw">Mật khẩu</label><input id="pw" type="password">
+<button id="signin" class="x9f2a-btn" onclick="go()">Đăng nhập</button>
+<p role="status" id="msg"></p>
+<script>
+function go() { setTimeout(() => { document.getElementById('msg').textContent =
+  'Xin chào ' + document.getElementById('email').value; }, 300); }
+</script></body></html>

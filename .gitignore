@@ -1,0 +1,27 @@
+# Secrets / credentials — KHÔNG commit
+.secrets/
+**/.secrets/
+*.env
+.env*
+!*.env.example
+*credentials*
+!**/credentials.example*
+
+# OS
+.DS_Store
+
+# Video thành phẩm — KHÔNG commit
+content/**/video/**/output/
+
+# File dựng trung gian (tạo lại bằng build.sh) — có file >100MB
+content/**/video/**/build/
+
+# Môi trường Python / cache
+.venv*/
+**/.venv*/
+__pycache__/
+*.pyc
+*.log
+
+# Cấu hình Claude cá nhân
+.claude/settings.local.json

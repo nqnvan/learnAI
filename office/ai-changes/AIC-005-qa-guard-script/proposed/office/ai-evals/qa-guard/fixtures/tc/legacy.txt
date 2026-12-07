@@ -1,0 +1,3 @@
+# TC cũ của fixture (sinh lúc 'triển khai')
+TC-LOG-011
+TC-LOG-012

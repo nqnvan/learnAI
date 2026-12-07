@@ -1,0 +1,8 @@
+<!doctype html><html lang="vi"><body>
+<button onclick="add()">Thêm</button><button onclick="add()">Thêm</button>
+<p>Tổng tiền: <output aria-label="Tổng tiền" id="total">0 ₫</output></p>
+<script>
+let n = 0;
+function add() { n++; const total = n * 50000 - (n > 1 ? 10000 : 0); // lỗi sản phẩm cố ý
+  document.getElementById('total').textContent = total.toLocaleString('vi-VN') + ' ₫'; }
+</script></body></html>

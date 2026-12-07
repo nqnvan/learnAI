@@ -1,0 +1,7 @@
+<!doctype html><html lang="vi"><body>
+<p>Đơn hôm nay: <output aria-label="Đơn hôm nay" id="n">…</output></p>
+<script>
+fetch('http://127.0.0.1:59999/api/stats').then(r => r.json())
+  .then(d => { document.getElementById('n').textContent = String(d.today); })
+  .catch(() => { document.getElementById('n').textContent = 'Lỗi tải dữ liệu'; });
+</script></body></html>

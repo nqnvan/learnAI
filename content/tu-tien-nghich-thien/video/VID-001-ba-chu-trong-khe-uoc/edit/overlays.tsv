@@ -1,0 +1,19 @@
+# id	seg	offset	dur	file(assets/overlays/text/)	noi_dung
+# PNG 1920x1080 nen trong suot, dat chu trong Canva/Photopea (font Be Vietnam Pro). Khong de chu trung vung phu de (1/5 duoi khung)
+O01	C01	17.0	5.0	O01-ba-chu.png	BA CHỮ (lớn, giữa khung, màu đỏ son, font serif)
+O02	C02	7.5	5.5	O02-the-ten-mac-tu.png	Thẻ tên: Mạc Tư — Dẫn Khí tầng 6
+O03	C02	7.5	13.0	O03-dai-canh-gioi.png	Dải nhỏ mép TRÊN: Dẫn Khí → Trúc Mạch → Ngưng Đan → Khai Phủ → Hóa Thần
+O04	C02	14.5	5.5	O04-the-ten-phung-cuu.png	Thẻ tên: Phùng Cửu — Trúc Mạch sơ kỳ
+O05	C02	37.0	20.0	O05-luat-rieng.png	Khung: LUẬT RIÊNG CỦA TRUYỆN — Ruộng tổ chỉ đổi chủ khi chủ cũ TỰ MIỆNG LẬP THỆ tại Lập Thệ Đường nơi đất nằm. Chủ cũ chết trước → đất chết.
+O06	C03	19.0	8.0	O06-theo-chu.png	"Lời thề trói người theo CHỮ, không theo Ý."
+O07	C03	70.0	11.0	O07-bang-phan-phe.png	Bảng: Thề dối → chuông kêu ngay | Việc hại xảy ra → chuông kêu, đường chủ tới | Dẫn Khí: thổ huyết | Trúc Mạch trở lên: mạch đạo nứt
+O08	C04	25.5	8.5	O08-nhan-phu-thanh.png	Nhãn: Lệ chung phủ Tùng Lĩnh — dòng 17
+O09	C04	42.0	9.0	O09-dong-thuan-phu.png	Đồng Thuẫn phù — đỡ 1 đòn Trúc Mạch — 30 linh thạch
+O10	C05	3.5	5.5	O10-an-to-giu-dat.png	"Ấn tổ giữ đất. Không giữ lúa."
+O11	C05	23.5	5.5	O11-the-ten-uc.png	Thẻ tên: Đường chủ Úc — Ngưng Đan
+O12	C07	1.0	5.5	O12-the-ten-khuat-hoanh.png	Thẻ tên: Khuất Hoành — Trúc Mạch đỉnh
+O13	C08	23.0	33.0	O13-the-doi-chuong-keu.png	Góc trên phải, nhỏ: Thề dối → chuông kêu ngay
+O14	C11A	17.0	3.0	O14-ngam.png	NGẦM (lớn, vị trí trái)
+O15	C11A	18.0	2.0	O15-cho.png	CHO (lớn, vị trí giữa)
+O16	C11A	19.0	1.0	O16-phep.png	PHÉP (lớn, vị trí phải)
+O17	END	0.0	5.0	O17-cta.png	Bạn nhận ra ba chữ ấy từ phút thứ mấy? Để lại mốc thời gian ở bình luận. — dòng nhỏ: Hình ảnh và giọng đọc tạo bằng AI.

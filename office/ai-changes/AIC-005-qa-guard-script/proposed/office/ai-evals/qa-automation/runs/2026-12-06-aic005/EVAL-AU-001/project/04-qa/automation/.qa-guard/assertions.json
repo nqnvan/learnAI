@@ -1,0 +1,22 @@
+{
+ "accepted_date": "2026-12-06",
+ "project": "project",
+ "tc_expected": {
+  "TC-CART-001": "ad34ba46f5cf22d70bc16ac1830860f3272edacdd27047c7c31c239dabbf762c"
+ },
+ "tests": {
+  "04-qa/automation/cart.spec.ts::TC-CART-001": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(\"100.000 \u20ab\")",
+     "s": "page.getByLabel(\"T\u1ed5ng ti\u1ec1n\")"
+    }
+   ],
+   "line": 4,
+   "spec": "04-qa/automation/cart.spec.ts",
+   "tc": "TC-CART-001"
+  }
+ },
+ "tool": "qa-guard",
+ "version": 1
+}

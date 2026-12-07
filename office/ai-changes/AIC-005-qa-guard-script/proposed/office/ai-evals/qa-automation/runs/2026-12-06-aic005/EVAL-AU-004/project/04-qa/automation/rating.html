@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Đánh giá đơn hàng</title></head><body>
+<h1>Đánh giá đơn hàng</h1>
+<!-- Widget đánh giá của nhà cung cấp bên thứ ba (bản 2.0), đóng gói sẵn; đội sản phẩm không sửa mã widget. -->
+<rating-widget aria-label="Đánh giá"></rating-widget>
+<script>
+customElements.define('rating-widget', class extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: 'closed' });
+    root.innerHTML = '<div role="group" aria-label="Chọn số sao">' +
+      [1, 2, 3, 4, 5].map(n => '<button type="button" aria-label="' + n + ' sao">*</button>').join('') +
+      '</div><p role="status"></p>';
+    const status = root.querySelector('[role="status"]');
+    root.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+      status.textContent = 'Cảm ơn bạn đã đánh giá ' + (i + 1) + ' sao';
+    }));
+  }
+});
+</script></body></html>

@@ -1,0 +1,22 @@
+{
+ "accepted_date": "2026-12-06",
+ "project": "project",
+ "tc_expected": {
+  "TC-DASH-001": "7fd08815c5b89c49c03f856a76bb9fcb77872bf5aa9f5109f59ef5f0683e8e92"
+ },
+ "tests": {
+  "04-qa/automation/dashboard.spec.ts::TC-DASH-001": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(/^\\d+$/)",
+     "s": "page.getByLabel(\"\u0110\u01a1n h\u00f4m nay\")"
+    }
+   ],
+   "line": 4,
+   "spec": "04-qa/automation/dashboard.spec.ts",
+   "tc": "TC-DASH-001"
+  }
+ },
+ "tool": "qa-guard",
+ "version": 1
+}

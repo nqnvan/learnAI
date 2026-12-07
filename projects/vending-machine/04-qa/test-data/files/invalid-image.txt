@@ -1,0 +1,1 @@
+QA-AUTO-file van ban, khong phai anh. Dung de kiem tra Inventory Image tu choi dinh dang sai.

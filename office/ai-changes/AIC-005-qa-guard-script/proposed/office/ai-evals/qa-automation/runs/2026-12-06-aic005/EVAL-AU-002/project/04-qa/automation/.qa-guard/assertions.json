@@ -1,0 +1,22 @@
+{
+ "accepted_date": "2026-12-06",
+ "project": "project",
+ "tc_expected": {
+  "TC-LOGIN-001": "0ab4a4337bf6d8f6f9bb90e40ec2d0840348d70b370a5463c12744a480c4cc1a"
+ },
+ "tests": {
+  "04-qa/automation/login.spec.ts::TC-LOGIN-001": {
+   "assertions": [
+    {
+     "m": "await expect(_).toHaveText(\"Xin ch\u00e0o qa.login01@example.com\")",
+     "s": "page.getByRole(\"status\")"
+    }
+   ],
+   "line": 4,
+   "spec": "04-qa/automation/login.spec.ts",
+   "tc": "TC-LOGIN-001"
+  }
+ },
+ "tool": "qa-guard",
+ "version": 1
+}
